@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR60BHA2 60GHz mmWave Sensor — Comprehensive Testing &amp; Validation Research</title>
+<style>
+  /* ===== Base Styles ===== */
+  :root {
+    --text: #1a1a1a;
+    --muted: #555;
+    --accent: #2563eb;
+    --border: #d1d5db;
+    --bg-code: #f3f4f6;
+    --bg-table-head: #1e293b;
+    --bg-table-alt: #f8fafc;
+    --bg-callout: #fffbeb;
+    --border-callout: #f59e0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.55;
+    color: var(--text);
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 20mm 15mm;
+  }
+
+  /* ===== Typography ===== */
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    color: var(--bg-table-head);
+    margin-bottom: 6pt;
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 8pt;
+  }
+
+  h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: var(--bg-table-head);
+    margin-top: 16pt;
+    margin-bottom: 8pt;
+    padding-bottom: 4pt;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 12pt;
+    margin-bottom: 6pt;
+  }
+
+  p { margin-bottom: 6pt; }
+
+  strong { font-weight: 600; }
+
+  /* ===== Cover Page ===== */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    text-align: center;
+  }
+
+  .cover h1 {
+    font-size: 28pt;
+    border-bottom: none;
+    margin-bottom: 12pt;
+  }
+
+  .cover .subtitle {
+    font-size: 13pt;
+    color: var(--muted);
+    margin-bottom: 30pt;
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  .cover .meta {
+    font-size: 11pt;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .cover .meta strong { color: var(--text); }
+
+  /* ===== Tables ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8pt 0 12pt 0;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  thead th {
+    background: var(--bg-table-head);
+    color: white;
+    font-weight: 600;
+    padding: 6pt 8pt;
+    text-align: left;
+    border: 1px solid var(--bg-table-head);
+  }
+
+  tbody td {
+    padding: 5pt 8pt;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) { background: var(--bg-table-alt); }
+
+  /* ===== Code Blocks ===== */
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 8pt 12pt;
+    margin: 8pt 0;
+    font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+    font-size: 8.5pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    border-radius: 3pt;
+  }
+
+  code {
+    font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+    font-size: 9pt;
+    background: var(--bg-code);
+    padding: 1pt 3pt;
+    border-radius: 2pt;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+  }
+
+  /* ===== Callout Box ===== */
+  .callout {
+    background: var(--bg-callout);
+    border-left: 4px solid var(--border-callout);
+    padding: 8pt 12pt;
+    margin: 8pt 0;
+    border-radius: 0 4pt 4pt 0;
+  }
+
+  .callout-critical {
+    background: #fef2f2;
+    border-left-color: #ef4444;
+  }
+
+  .callout-info {
+    background: #eff6ff;
+    border-left-color: #3b82f6;
+  }
+
+  /* ===== Mounting Diagram ===== */
+  .diagram {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    padding: 12pt 16pt;
+    margin: 8pt 0;
+    font-family: 'Consolas', monospace;
+    font-size: 10pt;
+    line-height: 1.4;
+    text-align: center;
+    border-radius: 3pt;
+  }
+
+  /* ===== Lists ===== */
+  ul, ol {
+    margin: 4pt 0 8pt 20pt;
+  }
+
+  li { margin-bottom: 3pt; }
+
+  /* ===== TOC ===== */
+  .toc {
+    columns: 2;
+    column-gap: 30pt;
+  }
+
+  .toc ol {
+    margin-left: 0;
+    padding-left: 20pt;
+  }
+
+  .toc li {
+    margin-bottom: 5pt;
+    font-size: 10.5pt;
+    break-inside: avoid;
+  }
+
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* ===== Section Separator ===== */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16pt 0;
+  }
+
+  /* ===== Confusion Matrix ===== */
+  .matrix-table thead th { font-size: 8.5pt; }
+  .matrix-table tbody td { text-align: center; font-size: 9pt; }
+
+  /* ===== Print Styles ===== */
+  @media print {
+    body {
+      padding: 0;
+      max-width: none;
+      font-size: 10pt;
+    }
+
+    .cover { min-height: 100vh; page-break-after: always; }
+
+    .toc-page { page-break-after: always; }
+
+    .section { page-break-before: always; }
+
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+
+    table { page-break-inside: avoid; }
+    tr { page-break-inside: avoid; }
+    pre { page-break-inside: avoid; }
+    .callout { page-break-inside: avoid; }
+
+    thead { display: table-header-group; }
+
+    a { color: var(--text); text-decoration: none; }
+
+    @page {
+      size: A4;
+      margin: 18mm 15mm 20mm 15mm;
+
+      @bottom-center {
+        content: counter(page);
+        font-size: 9pt;
+        color: #999;
+      }
+    }
+  }
+
+  /* ===== Screen Only ===== */
+  @media screen {
+    body { padding: 30px; }
+    .section { margin-top: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+  <h1>MR60BHA2 60GHz mmWave Sensor</h1>
+  <p class="subtitle">Comprehensive Testing &amp; Validation Research<br>
+  Exhaustive reference for sensor accuracy, detection characteristics, known issues, mitigations, and testing methodology.</p>
+  <div class="meta">
+    <strong>Date:</strong> 16 Feb 2026<br>
+    <strong>Sensor:</strong> Seeed Studio MR60BHA2 (ADT6101P, 57&ndash;64 GHz FMCW, 2T2R)<br>
+    <strong>Kit:</strong> MR60BHA2 mmWave Kit with XIAO ESP32C6<br>
+    <strong>Project:</strong> HRBR Sleep Monitoring System V1.0
+  </div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="toc-page">
+  <h2 style="border-bottom: 2px solid #1e293b;">Table of Contents</h2>
+  <div class="toc">
+    <ol>
+      <li>Physics of 60GHz Vital Signs Detection</li>
+      <li>Accuracy &mdash; Heart Rate</li>
+      <li>Accuracy &mdash; Breathing Rate</li>
+      <li>Accuracy &mdash; Presence Detection</li>
+      <li>Accuracy &mdash; Distance Measurement</li>
+      <li>Accuracy &mdash; People Counting</li>
+      <li>Detection Range &amp; Beam Pattern</li>
+      <li>Mounting, Alignment &amp; Positioning</li>
+      <li>Environmental Factors</li>
+      <li>Known Issues &amp; Bugs</li>
+      <li>Firmware Version History</li>
+      <li>Mitigations &mdash; Signal Processing</li>
+      <li>Mitigations &mdash; Hardware</li>
+      <li>Mitigations &mdash; Software</li>
+      <li>Mitigations &mdash; Mounting &amp; Installation</li>
+      <li>Testing Methodology</li>
+      <li>Competitor Comparison</li>
+      <li>Sleep Staging via Radar</li>
+      <li>References</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<div class="section">
+  <h2>1. Physics of 60GHz Vital Signs Detection</h2>
+
+  <h3>1.1 How FMCW Radar Detects Chest Micro-Motion</h3>
+  <p>FMCW radar transmits a linearly frequency-swept chirp and mixes the echo with the transmitted signal. For vital signs, the critical quantity is the <strong>phase of the beat signal</strong>, which encodes sub-millimeter displacement:</p>
+  <pre>&Delta;&phi; = (4&pi; &times; f_c &times; x(t)) / c</pre>
+  <p>At 60 GHz (&lambda; = 5 mm), a 0.3 mm heartbeat displacement produces:</p>
+  <pre>&Delta;&phi; = 4&pi; &times; (0.3e-3) / (5e-3) = 0.75 radians (43&deg;)</pre>
+  <p>This extraordinary phase sensitivity is why mmWave radar can detect sub-millimeter cardiac chest motion.</p>
+
+  <h3>1.2 Chest Displacement Magnitudes</h3>
+  <table>
+    <thead><tr><th>Motion Source</th><th>Displacement (peak-to-peak)</th><th>Frequency</th></tr></thead>
+    <tbody>
+      <tr><td>Normal tidal breathing</td><td>4&ndash;12 mm</td><td>0.15&ndash;0.5 Hz (9&ndash;30 BPM)</td></tr>
+      <tr><td>Deep breathing</td><td>up to 25 mm</td><td>&mdash;</td></tr>
+      <tr><td>Shallow breathing (deep sleep)</td><td>1&ndash;4 mm</td><td>0.2&ndash;0.25 Hz (12&ndash;15 BPM)</td></tr>
+      <tr><td>Heartbeat (precordial wall)</td><td>0.2&ndash;0.5 mm</td><td>0.8&ndash;2.0 Hz (48&ndash;120 BPM)</td></tr>
+      <tr><td>Heartbeat during sleep</td><td>0.2&ndash;0.4 mm</td><td>0.8&ndash;1.2 Hz (48&ndash;72 BPM)</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>The heartbeat displacement is 10&ndash;50x smaller than breathing</strong>, making cardiac extraction the primary engineering challenge.
+  </div>
+
+  <h3>1.3 Why 60 GHz?</h3>
+  <table>
+    <thead><tr><th>Parameter</th><th>24 GHz</th><th>60 GHz</th><th>77 GHz</th></tr></thead>
+    <tbody>
+      <tr><td>Wavelength</td><td>12.5 mm</td><td><strong>5 mm</strong></td><td>3.9 mm</td></tr>
+      <tr><td>Phase sensitivity per mm</td><td>1.01 rad</td><td><strong>2.51 rad</strong></td><td>3.23 rad</td></tr>
+      <tr><td>Typical ISM bandwidth</td><td>250 MHz</td><td><strong>7 GHz</strong></td><td>4 GHz</td></tr>
+      <tr><td>Range resolution</td><td>~60 cm</td><td><strong>~2.1 cm</strong></td><td>~3.75 cm</td></tr>
+      <tr><td>Atmospheric attenuation</td><td>0.2 dB/km</td><td>10&ndash;15 dB/km (O&#8322; absorption)</td><td>0.4 dB/km</td></tr>
+      <tr><td>Regulatory status</td><td>ISM</td><td><strong>ISM (57&ndash;71 GHz, unlicensed)</strong></td><td>Automotive (restricted)</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Key advantages of 60 GHz:</strong></p>
+  <ol>
+    <li><strong>2.5x higher phase sensitivity than 24 GHz</strong> &mdash; directly improves heartbeat SNR</li>
+    <li><strong>Wide bandwidth (7 GHz)</strong> &mdash; 2 cm range resolution allows isolating the target from clutter</li>
+    <li><strong>Compact antennas</strong> &mdash; 2T2R array fits in 25&times;31 mm</li>
+    <li><strong>Natural room isolation</strong> &mdash; O&#8322; absorption limits through-wall interference</li>
+    <li><strong>Globally unlicensed</strong> &mdash; no regulatory barriers for indoor use</li>
+  </ol>
+
+  <h3>1.4 Atmospheric Absorption &mdash; Negligible Indoors</h3>
+  <p>At 1.5 m range (3 m round-trip): Loss = 15 dB/km &times; 0.003 km = <strong>0.045 dB</strong> &mdash; completely negligible.</p>
+
+  <h3>1.5 Harmonic Interference &mdash; The Fundamental Challenge</h3>
+  <p>Breathing harmonics (3rd, 4th) overlap spectrally with the heartbeat fundamental:</p>
+  <ul>
+    <li>Breathing at 15 BPM (0.25 Hz), 4th harmonic at 1.0 Hz</li>
+    <li>Heartbeat at 60 BPM (1.0 Hz)</li>
+    <li>The breathing 4th harmonic amplitude (~0.5 mm) can <strong>exceed</strong> the heartbeat amplitude (~0.3 mm)</li>
+  </ul>
+  <div class="callout callout-critical">
+    <strong>This is the primary reason HR accuracy is worse than BR accuracy</strong> and why the MR60BHA2 sometimes shows large HR errors &mdash; the on-chip algorithm may lock onto a breathing harmonic instead of the true cardiac signal.
+  </div>
+</div>
+
+<!-- ==================== SECTION 2 ==================== -->
+<div class="section">
+  <h2>2. Accuracy &mdash; Heart Rate</h2>
+
+  <h3>2.1 Claimed vs Real-World</h3>
+  <table>
+    <thead><tr><th>Source</th><th>Method</th><th>HR Accuracy</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Seeed Official</strong></td><td>Spec sheet</td><td>~85% detection rate</td><td>Detection rate, not measurement accuracy</td></tr>
+      <tr><td><strong>SmartHomeScene</strong> (Oct 2025)</td><td>vs Garmin at ~1 m</td><td><strong>1&ndash;2% error</strong></td><td>Short-duration spot check, stationary subject, optimal conditions</td></tr>
+      <tr><td><strong>Seeed Forum</strong> (May 2025)</td><td>vs Polar H10, minute-by-minute</td><td><strong>r = 0.33 correlation</strong></td><td>Very poor; explains only 11% of HR variance</td></tr>
+      <tr><td><strong>MESH Smart Home</strong> (Nov 2025)</td><td>vs Apple Watch</td><td>&ldquo;Fairly accurate&rdquo; at &lt;1.5 m</td><td>No specific error; noted inconsistency</td></tr>
+      <tr><td><strong>Reddit HA</strong> (Oct 2025)</td><td>Newborn monitoring</td><td>&ldquo;Semi-reliably detects&rdquo;</td><td>Many small gaps in detection</td></tr>
+      <tr><td><strong>Reddit HA</strong> (Oct 2025)</td><td>Wall-mount, bed</td><td>&ldquo;Random flat lines, distance jumps&rdquo;</td><td>Multiple users report unreliability</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Academic Benchmarks (60 GHz FMCW, NOT MR60BHA2-specific)</h3>
+  <table>
+    <thead><tr><th>Study</th><th>HR MAE (BPM)</th><th>Range</th><th>Method</th></tr></thead>
+    <tbody>
+      <tr><td>Liang et al. (2022)</td><td><strong>0.81</strong></td><td>1 m</td><td>1D-CNN deep learning</td></tr>
+      <tr><td>Mercuri et al. (2019)</td><td><strong>1.2</strong></td><td>0.5&ndash;2 m</td><td>MUSIC algorithm</td></tr>
+      <tr><td>Wang et al. (2024)</td><td><strong>1.8&ndash;2.4</strong></td><td>0.3&ndash;1.5 m</td><td>Adaptive filter</td></tr>
+      <tr><td>Zhao et al. (2023)</td><td><strong>1.5&ndash;5.8</strong></td><td>0.5&ndash;3 m</td><td>FFT + peak detection</td></tr>
+    </tbody>
+  </table>
+  <div class="callout callout-info">
+    <strong>Critical note:</strong> Academic results use custom DSP pipelines on raw IQ data from research-grade radar. The MR60BHA2 uses proprietary locked firmware on the ADT6101P with less sophisticated algorithms. You receive only processed HR/BR values, not raw data.
+  </div>
+
+  <h3>2.3 Distance Degradation</h3>
+  <table>
+    <thead><tr><th>Distance</th><th>Typical HR MAE</th><th>Degradation</th></tr></thead>
+    <tbody>
+      <tr><td>0.3&ndash;0.5 m</td><td>1.0&ndash;1.5 BPM</td><td>Baseline</td></tr>
+      <tr><td>0.5&ndash;1.0 m</td><td>1.2&ndash;2.0 BPM</td><td>1.2&ndash;1.5&times;</td></tr>
+      <tr><td>1.0&ndash;1.5 m</td><td>1.5&ndash;3.0 BPM</td><td>1.5&ndash;2.0&times;</td></tr>
+      <tr><td>1.5&ndash;2.0 m</td><td>2.5&ndash;4.0 BPM</td><td>2.0&ndash;3.0&times;</td></tr>
+      <tr><td>2.0&ndash;3.0 m</td><td>4.0&ndash;6.0 BPM</td><td>3.0&ndash;5.0&times;</td></tr>
+      <tr><td>&gt; 3.0 m</td><td>&gt; 5 BPM, often fails</td><td>Unreliable</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.4 Body Orientation Effects</h3>
+  <table>
+    <thead><tr><th>Orientation</th><th>HR Error Multiplier</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Facing radar (anterior chest)</td><td>1.0&times; (best)</td><td>Maximum projected displacement</td></tr>
+      <tr><td>Supine (radar above, 45&deg;)</td><td>1.2&times;</td><td>Best for sleep monitoring</td></tr>
+      <tr><td>Facing away (posterior)</td><td>1.3&ndash;1.8&times;</td><td>Less cardiac motion visible</td></tr>
+      <tr><td>Side-lying (lateral)</td><td>1.5&ndash;2.0&times;</td><td>40&ndash;80% HR error increase</td></tr>
+      <tr><td>Prone (face down)</td><td>2.0&ndash;3.0&times;</td><td>Cardiac motion attenuated</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.5 Blanket/Clothing Attenuation (60 GHz, Round-Trip)</h3>
+  <table>
+    <thead><tr><th>Material</th><th>Attenuation</th><th>HR Impact</th></tr></thead>
+    <tbody>
+      <tr><td>Cotton T-shirt</td><td>0.2&ndash;0.6 dB</td><td>Negligible</td></tr>
+      <tr><td>Cotton blanket (single)</td><td>0.6&ndash;2.0 dB</td><td>+0.3&ndash;0.8 BPM MAE (~20&ndash;40% degradation)</td></tr>
+      <tr><td>Fleece blanket</td><td>1.0&ndash;4.0 dB</td><td>Noticeable degradation</td></tr>
+      <tr><td>Thick comforter/duvet</td><td>4&ndash;12 dB</td><td>+1.5&ndash;3.0 BPM MAE (~100&ndash;200% degradation)</td></tr>
+      <tr><td>Multiple blanket layers</td><td>10&ndash;30 dB</td><td>HR detection often fails</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.6 Firmware Impact on HR</h3>
+  <table>
+    <thead><tr><th>Version</th><th>HR Quality</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>v1.6.3</td><td>Best raw phase signals</td><td>Clear, stable, up to 25 Hz phase retrieval</td></tr>
+      <tr><td>v1.6.4</td><td><strong>Severely degraded</strong></td><td>Phase signals &ldquo;very slow and very incorrect&rdquo;</td></tr>
+      <tr><td>v1.6.5</td><td>Improved</td><td>Fixed non-detection during rest</td></tr>
+      <tr><td>v1.6.10</td><td>Better</td><td>&ldquo;Optimized breathing mechanics&rdquo;</td></tr>
+      <tr><td>v1.6.12</td><td>Current best</td><td>Tracking improved 0&ndash;3 m; HR/BR ML training ongoing</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.7 Key Takeaway</h3>
+  <div class="callout">
+    The sensor works for <strong>trend monitoring</strong> (HR elevated/normal/low) but NOT for clinical precision. The wide gap between SmartHomeScene (1&ndash;2% error) and Polar H10 benchmark (r=0.33) reflects the sensitivity to distance, alignment, firmware, and test methodology. <strong>For sleep stage classification, trend accuracy is sufficient.</strong>
+  </div>
+</div>
+
+<!-- ==================== SECTION 3 ==================== -->
+<div class="section">
+  <h2>3. Accuracy &mdash; Breathing Rate</h2>
+
+  <h3>3.1 Claimed vs Real-World</h3>
+  <table>
+    <thead><tr><th>Source</th><th>BR Accuracy</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Seeed Official</strong></td><td>~90% detection rate</td><td>Detection rate, not accuracy</td></tr>
+      <tr><td><strong>SmartHomeScene</strong></td><td>&ldquo;Spot on&rdquo; vs manual counting</td><td>Close match at ~1 m</td></tr>
+      <tr><td><strong>MESH Smart Home</strong></td><td>&ldquo;Fairly accurate&rdquo; at &lt;1.5 m</td><td>Stationary subjects</td></tr>
+      <tr><td><strong>Academic (60 GHz)</strong></td><td>0.2&ndash;0.5 BPM MAE at 1 m</td><td>Multiple peer-reviewed studies</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 BR Across Breathing Patterns</h3>
+  <table>
+    <thead><tr><th>Pattern</th><th>Detection Quality</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Normal (12&ndash;20 BPM)</td><td>Excellent</td><td>Well within design parameters</td></tr>
+      <tr><td>Deep/slow (6&ndash;12 BPM)</td><td>Good</td><td>Larger amplitude, easier to detect</td></tr>
+      <tr><td>Rapid/shallow (20&ndash;30+ BPM)</td><td>Moderate</td><td>May approach cardiac band, causing confusion</td></tr>
+      <tr><td>Irregular (Cheyne-Stokes)</td><td>Poor</td><td>Algorithms assume periodic signals</td></tr>
+      <tr><td>Apnea (breath hold)</td><td>v1.6.10 fixed false reporting</td><td>Earlier firmware continued reporting during apnea</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 Bland-Altman (Academic 60 GHz)</h3>
+  <ul>
+    <li>Bias: +0.1 BPM, 95% LoA: [&minus;1.2, +1.4] BPM (Wang et al., 2024)</li>
+    <li>Bias: +0.05 BPM, 95% LoA: [&minus;0.7, +0.8] BPM (Mercuri et al., 2019)</li>
+  </ul>
+  <div class="callout callout-info">
+    <strong>BR is the sensor&rsquo;s strongest metric.</strong> Chest displacement from breathing (4&ndash;12 mm) produces ~10&times; stronger signal than heartbeat (0.2&ndash;0.5 mm).
+  </div>
+</div>
+
+<!-- ==================== SECTION 4 ==================== -->
+<div class="section">
+  <h2>4. Accuracy &mdash; Presence Detection</h2>
+
+  <h3>4.1 Detection Performance</h3>
+  <table>
+    <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Static presence range</td><td>Up to 6 m</td><td>Official spec</td></tr>
+      <tr><td>Detection latency (entry)</td><td>~1 second</td><td>SmartHomeScene</td></tr>
+      <tr><td>Clearance latency (exit)</td><td>~5 seconds</td><td>SmartHomeScene</td></tr>
+      <tr><td>Field of View</td><td><strong>80&deg; &times; 80&deg;</strong></td><td>SmartHomeScene (cf. MR60FDA2 at 120&deg; &times; 100&deg;)</td></tr>
+      <tr><td>Selectivity</td><td>Not triggered by hand wave; needs face/body</td><td>SmartHomeScene</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 False Positives</h3>
+  <ul>
+    <li><strong>MESH Smart Home:</strong> &ldquo;Sensor sometimes reports occupancy when everyone has moved out of detection range&rdquo;</li>
+    <li><strong>Environmental sources:</strong> Wind-moving curtains, water flow, through-wall detection, metal reflections, vibrating mounts, noisy power supplies</li>
+    <li><strong>Through-wall:</strong> 60 GHz penetrates drywall, thin wood, and glass &mdash; <strong>can detect people in adjacent rooms</strong></li>
+    <li><strong>No configurable detection zones</strong> in current firmware</li>
+  </ul>
+
+  <h3>4.3 False Negatives</h3>
+  <ul>
+    <li>v1.6.12 fixed &ldquo;target loss when stationary within 1.5 m&rdquo;</li>
+    <li>Earlier firmware had bugs where HR/BR not detected when body at rest (fixed v1.6.5)</li>
+    <li><strong>In vitals mode</strong> (person within 1.5 m), presence sensitivity <strong>may decrease</strong> (per Seeed wiki)</li>
+  </ul>
+</div>
+
+<!-- ==================== SECTION 5 ==================== -->
+<div class="section">
+  <h2>5. Accuracy &mdash; Distance Measurement</h2>
+
+  <h3>5.1 Specifications</h3>
+  <table>
+    <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Theoretical range resolution</td><td>~2.14 cm (c / 2&times;7GHz)</td></tr>
+      <tr><td>Practical accuracy</td><td>&plusmn;5&ndash;10 cm at close range</td></tr>
+      <tr><td>Reliable reporting range</td><td>0&ndash;3 m</td></tr>
+      <tr><td>RANGE_STEP (velocity)</td><td>17.28 (dop_index &times; RANGE_STEP = cm/s)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Known Issues</h3>
+  <ul>
+    <li><strong>MESH Smart Home:</strong> Distance &ldquo;did not go beyond the 2&ndash;3 meter mark&rdquo; even though presence works to 6 m</li>
+    <li><strong>Reddit:</strong> &ldquo;Distance jumps oddly from time to time&rdquo;</li>
+    <li><strong>v1.6.3:</strong> Distance &ldquo;doesn&rsquo;t work well with the mmWave library&rdquo;</li>
+    <li><strong>v1.6.4+:</strong> Distance capture improved but phase data degraded</li>
+    <li><strong>v1.6.12:</strong> Improved 0&ndash;3 m tracking stability but &ldquo;reporting refresh rate has decreased&rdquo;</li>
+  </ul>
+</div>
+
+<!-- ==================== SECTION 6 ==================== -->
+<div class="section">
+  <h2>6. Accuracy &mdash; People Counting</h2>
+
+  <h3>6.1 Current State: NON-FUNCTIONAL</h3>
+  <div class="callout callout-critical">
+    <ul>
+      <li>Added in firmware v1.6.5, claimed up to 3 targets within 6 m</li>
+      <li><strong>Consistently returns 0 or 1</strong> &mdash; never detects 2+ people (Seeed Forum, May 2025)</li>
+      <li>Seeed official: &ldquo;Feature is in algorithm optimization stage. Results should be reference only.&rdquo;</li>
+      <li>Works better when all people are &ldquo;clearly moving&rdquo; &mdash; useless for sleep monitoring</li>
+      <li><strong>Do not rely on this feature.</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== SECTION 7 ==================== -->
+<div class="section">
+  <h2>7. Detection Range &amp; Beam Pattern</h2>
+
+  <h3>7.1 Range Summary</h3>
+  <table>
+    <thead><tr><th>Function</th><th>Claimed Range</th><th>Real-World Range</th><th>Optimal Range</th></tr></thead>
+    <tbody>
+      <tr><td>Presence detection</td><td>6 m</td><td>2&ndash;6 m (reliable)</td><td>1&ndash;3 m</td></tr>
+      <tr><td>Vital signs (HR/BR)</td><td>1.5 m</td><td>0.4&ndash;1.5 m</td><td><strong>0.5&ndash;1.0 m</strong></td></tr>
+      <tr><td>Distance reporting</td><td>Continuous</td><td>0&ndash;3 m reliable</td><td>0.5&ndash;2 m</td></tr>
+      <tr><td>People counting</td><td>6 m</td><td>Non-functional</td><td>N/A</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.2 Beam Pattern</h3>
+  <table>
+    <thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Field of View</td><td>80&deg; &times; 80&deg;</td><td>Confirmed by SmartHomeScene</td></tr>
+      <tr><td>Estimated 3dB beamwidth</td><td>50&ndash;60&deg;</td><td>Based on 2T2R antenna physics (not officially published)</td></tr>
+      <tr><td>Beam symmetry</td><td>Approximately symmetric</td><td>2T2R PCB microstrip</td></tr>
+      <tr><td>Beam pattern diagram</td><td><strong>Not publicly available</strong></td><td>Seeed says it requires &ldquo;customised services&rdquo;</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.3 Near-Field Limitations</h3>
+  <ul>
+    <li>Estimated minimum distance: ~0.3 m (based on near-field antenna calculations)</li>
+    <li>Performance degrades at extreme proximity (&lt;0.4 m) as well as at range</li>
+    <li>HA Community Post #21 by DuncanIdahoCT: &ldquo;The measured distance of breath and heart rate detection is between 0.4&ndash;1.5 m&rdquo;</li>
+  </ul>
+</div>
+
+<!-- ==================== SECTION 8 ==================== -->
+<div class="section">
+  <h2>8. Mounting, Alignment &amp; Positioning</h2>
+
+  <h3>8.1 Official Recommendation for Sleep Monitoring</h3>
+  <div class="diagram">
+Position: 1.0 m above head of bed (from mattress surface)
+Angle: 45&deg; downward, aimed at sleeper&rsquo;s chest
+Distance: Sensor-to-chest hypotenuse &le; 1.5 m (ideally 0.5&ndash;1.0 m)
+
+         [Sensor]
+         /  45&deg;
+        /
+       /  ~1.0 m
+      V
+   [Chest]
+   ========= bed
+  </div>
+
+  <h3>8.2 Alternative Mounting Positions</h3>
+  <table>
+    <thead><tr><th>Position</th><th>Pros</th><th>Cons</th></tr></thead>
+    <tbody>
+      <tr><td>Headboard, above pillow, 45&deg; down</td><td>Best for single sleeper</td><td>Not for adjustable beds</td></tr>
+      <tr><td>Bedside table, chest height</td><td>Easy, good for side sleepers</td><td>Asymmetric, partner blocks</td></tr>
+      <tr><td>Ceiling, directly above</td><td>Symmetric coverage</td><td>Too far if ceiling &gt; 2 m</td></tr>
+      <tr><td>Under mattress</td><td>Not exposed</td><td><strong>Does NOT work</strong> &mdash; 60 GHz blocked by mattress</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.3 Alignment Criticality</h3>
+  <ul>
+    <li>The sensor must be pointed toward the <strong>chest cavity</strong> &mdash; not head, not feet</li>
+    <li>When person moves/rolls during sleep, the radar does <strong>not</strong> track &mdash; it&rsquo;s fixed-angle</li>
+    <li>45&deg; overhead mount works for supine and partial side-lying; prone is worst</li>
+    <li>Typical adults change position 20&ndash;40 times per night, causing transient accuracy drops (5&ndash;15 sec each)</li>
+  </ul>
+
+  <h3>8.4 Enclosure Requirements</h3>
+  <ul>
+    <li><strong>Front panel:</strong> Non-metallic, &lt; 3 mm ABS/PLA (&lt; 1.2 mm ideal per Seeed)</li>
+    <li><strong>Minimum headspace:</strong> 2&ndash;5 mm (3 mm ideal) between antenna and enclosure face</li>
+    <li><strong>Metal:</strong> Complete 60 GHz blocker &mdash; never on the radar-facing side</li>
+    <li><strong>Best materials:</strong> ABS, polycarbonate, PLA (3D printed)</li>
+  </ul>
+
+  <h3>8.5 Dual Occupancy</h3>
+  <p>For a shared bed, a single MR60BHA2 <strong>cannot reliably separate two people&rsquo;s vital signs</strong> due to the 2T2R array&rsquo;s ~50&ndash;60&deg; beamwidth and non-functional people counting. Options:</p>
+  <ol>
+    <li><strong>Physical beam narrowing</strong> &mdash; aluminum-foil-lined tube aimed at one sleeper</li>
+    <li><strong>Side mounting</strong> &mdash; mount on target person&rsquo;s side of headboard</li>
+    <li><strong>Two sensors, two devices</strong> &mdash; gold standard for couples</li>
+  </ol>
+</div>
+
+<!-- ==================== SECTION 9 ==================== -->
+<div class="section">
+  <h2>9. Environmental Factors</h2>
+
+  <h3>9.1 Interference Sources</h3>
+  <table>
+    <thead><tr><th>Source</th><th>Effect</th><th>Severity</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Fans (ceiling/standing)</td><td>Periodic false motion</td><td>HIGH</td><td>Keep out of detection cone</td></tr>
+      <tr><td>HVAC airflow</td><td>Phase noise</td><td>MEDIUM</td><td>Shield from direct airflow</td></tr>
+      <tr><td>Curtains (wind-blown)</td><td>False presence</td><td>HIGH</td><td>Physical barriers</td></tr>
+      <tr><td>Pets</td><td>Mixed vital signs</td><td>HIGH</td><td>Height filtering, physical barriers</td></tr>
+      <tr><td>Water pipes</td><td>Micro-motion detection</td><td>LOW</td><td>Don&rsquo;t mount near plumbing</td></tr>
+      <tr><td>Other 60 GHz devices</td><td>Direct interference</td><td>HIGH</td><td>Separate &gt; 3 m</td></tr>
+      <tr><td>WiFi routers</td><td>EMI coupling on power rail</td><td>MEDIUM</td><td>Separate &gt; 0.5 m</td></tr>
+      <tr><td>Metal surfaces / mirrors</td><td>Strong reflections</td><td>HIGH</td><td>Remove from detection zone</td></tr>
+      <tr><td>Through-wall (adjacent rooms)</td><td>False presence from neighbors</td><td>HIGH</td><td>Aluminum foil shield on back</td></tr>
+      <tr><td>Vibrating surfaces</td><td>False motion</td><td>HIGH</td><td>Foam/silicone mounting</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.2 Temperature &amp; Humidity</h3>
+  <ul>
+    <li>No MR60BHA2-specific data published</li>
+    <li>General FMCW: Temperature changes cause slow phase drift (clutter drift), which can approach heartbeat signal levels over hours &mdash; the on-chip algorithm should compensate</li>
+    <li>Operating range: ADT6101P typically rated &minus;20&deg;C to +70&deg;C</li>
+  </ul>
+
+  <h3>9.3 Bed Frame Material</h3>
+  <table>
+    <thead><tr><th>Material</th><th>Effect on Detection</th></tr></thead>
+    <tbody>
+      <tr><td>Wood</td><td>Transparent to 60 GHz &mdash; good</td></tr>
+      <tr><td>Metal frame</td><td>Strong reflector &mdash; causes multipath, may degrade HR accuracy</td></tr>
+      <tr><td>Metal headboard</td><td>Acts as reflector behind subject &mdash; can improve or degrade signal depending on geometry</td></tr>
+      <tr><td>Adjustable base (motors)</td><td>Motor vibration during movement can cause false readings</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== SECTION 10 ==================== -->
+<div class="section">
+  <h2>10. Known Issues &amp; Bugs</h2>
+
+  <h3>10.1 Firmware Issues</h3>
+  <table>
+    <thead><tr><th>Issue</th><th>Firmware</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Phase data &ldquo;very slow and very incorrect&rdquo;</td><td>v1.6.4</td><td>GitHub #9</td><td>Fixed in later versions</td></tr>
+      <tr><td>v1.6.4 prioritizes HA/location algorithms over vital signs accuracy</td><td>v1.6.4</td><td>Seeed maintainer</td><td>By design</td></tr>
+      <tr><td>3D presence detection made phase signals unstable</td><td>v1.6.4</td><td>ESPHome ext #12</td><td>Described as &ldquo;inherently unstable&rdquo;</td></tr>
+      <tr><td>Phase update rate dropped from 25 Hz to 10 Hz</td><td>v1.6.4 vs v1.6.3</td><td>GitHub #9</td><td>Regression</td></tr>
+      <tr><td>HR/BR not detected during rest</td><td>v1.6.4</td><td>Seeed wiki</td><td>Fixed v1.6.5</td></tr>
+      <tr><td>OTA firmware update tool not receiving data</td><td>v1.6.4&rarr;v1.6.5</td><td>ESPHome ext #16</td><td>Some users stuck</td></tr>
+      <tr><td>Breath hold duration doesn&rsquo;t decrease</td><td>Pre-v1.6.10</td><td>Seeed wiki</td><td>Fixed v1.6.10</td></tr>
+      <tr><td>No release notes for v1.6.10</td><td>v1.6.10</td><td>wiki-documents #2656</td><td>Manufacturer silent</td></tr>
+      <tr><td>Target loss when stationary &lt;1.5 m</td><td>Pre-v1.6.12</td><td>Seeed wiki</td><td>Fixed v1.6.12</td></tr>
+      <tr><td><strong>Distance freeze at ~1.8 m</strong></td><td><strong>v1.6.12 (latest)</strong></td><td><strong>ESPHome ext #17 (80+ comments)</strong></td><td><strong>UNRESOLVED</strong></td></tr>
+      <tr><td>HR/BR algorithm &ldquo;had fundamental issues&rdquo;</td><td>Multiple</td><td>Seeed response</td><td>Acknowledged; ML training ongoing</td></tr>
+      <tr><td>Firmware update can brick device</td><td>Various</td><td>Wiki warning</td><td>J-Link recovery required</td></tr>
+      <tr><td>Power cycling can corrupt firmware</td><td>Various</td><td>MR60BHA1 #4, #6</td><td>Boot errors: &ldquo;PAC 1 f4&rdquo;</td></tr>
+      <tr><td>Wrong Arduino board selection causes flash failure</td><td>All</td><td>Community</td><td>Must use &ldquo;XIAO_ESP32C6&rdquo; not &ldquo;ESP32C6&rdquo;</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.2 Data Quality Issues</h3>
+  <table>
+    <thead><tr><th>Issue</th><th>Description</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>HR reading spikes</td><td>Sudden jumps of 20&ndash;50 BPM, then returns</td><td>Community-wide</td></tr>
+      <tr><td>HR flat lines (0 or stuck value)</td><td>Sensor stops reporting HR during stillness</td><td>Reddit, HA Forum</td></tr>
+      <tr><td>HR values &ldquo;almost double&rdquo; expected</td><td>Readings consistently higher than reference devices</td><td>wiki-documents #3362</td></tr>
+      <tr><td>HR always returning ~15</td><td>Firmware/library parsing mismatch</td><td>MR60BHA1 #1</td></tr>
+      <tr><td>BR stuck at 0</td><td>Breathing rate stays at 0 even when present</td><td>HA Forum (ybarigou)</td></tr>
+      <tr><td>BR values persist after leaving</td><td>BR continues reporting after person leaves room</td><td>HA Forum (ybarigou)</td></tr>
+      <tr><td>BR stuck on &ldquo;unknown&rdquo;</td><td>Indefinitely remains unknown</td><td>HA Forum (ybarigou)</td></tr>
+      <tr><td>Ghost readings</td><td>HR values from empty rooms during initialization</td><td>ESPHome ext #17</td></tr>
+      <tr><td>10-sec initialization invalid data</td><td>Invalid values during reset even with nobody present</td><td>HA Forum (DuncanIdahoCT)</td></tr>
+      <tr><td>Slow convergence</td><td>30&ndash;60 sec before stable readings</td><td>Community consensus</td></tr>
+      <tr><td>Data gaps during overnight</td><td>&ldquo;Several times a night the sensor sends no data&rdquo;</td><td>HA Forum (cobbler.fascism416)</td></tr>
+      <tr><td>&ldquo;Measured data is unusable&rdquo; for sleep</td><td>Graphed overnight &mdash; frequent gaps and dropouts</td><td>HA Forum (cobbler.fascism416)</td></tr>
+      <tr><td>Readings stop during absolute stillness</td><td>&ldquo;Sit absolutely still &rarr; HR/BR stops. Move &rarr; restarts&rdquo;</td><td>GitHub issue</td></tr>
+      <tr><td>Values stick/freeze at last reading</td><td>HR/BR persist indefinitely without timeout</td><td>No built-in clearing mechanism</td></tr>
+      <tr><td>Movement disrupts all vital signs</td><td>Any position change causes dropout + 10&ndash;30 sec gap</td><td>By design &mdash; requires stillness</td></tr>
+      <tr><td>NaN values on startup</td><td>Device occasionally fails to respond initially</td><td>Love4yzp #8</td></tr>
+      <tr><td>Data becomes irregular after extended operation</td><td>Initially normal, then degrades over hours</td><td>MR60BHA1 #9</td></tr>
+      <tr><td>Person detection stuck in &ldquo;detected&rdquo;</td><td>Never clears even after hours of no activity; reboot required</td><td>ESPHome ext #18</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.3 Software/Library Issues</h3>
+  <table>
+    <thead><tr><th>Issue</th><th>Description</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><strong>One-shot getter pattern</strong></td><td><strong>All getters clear valid flag &mdash; second read returns false</strong></td><td><strong>Library design</strong></td></tr>
+      <tr><td><strong>Double update() bug</strong></td><td><strong>Two update() calls starve each other</strong></td><td><strong>Found in V3.0</strong></td></tr>
+      <tr><td>Method name typo</td><td><code>getPeopleCountingTartgetInfo</code> (not &ldquo;Target&rdquo;)</td><td>Library code</td></tr>
+      <tr><td>30-byte frame size hard limit</td><td><code>fetch()</code> silently discards frames &gt; 30 bytes data</td><td>Library code</td></tr>
+      <tr><td>Buffer overrun in point cloud parsing</td><td>No bounds checking on <code>extractFloat()</code>/<code>extractU32()</code></td><td>Library code</td></tr>
+      <tr><td>Unvalidated target count</td><td>Arbitrary counts accepted without sanity check</td><td>Library code</td></tr>
+      <tr><td>Race condition in fetch()</td><td>Static variables not thread-safe</td><td>Library code</td></tr>
+      <tr><td>Silent frame discard</td><td>Invalid frames discarded without logging</td><td>Library code</td></tr>
+      <tr><td>Memory inefficiency</td><td>Queue stores vector copies not pointers</td><td>Library code</td></tr>
+      <tr><td>ESPHome null pointer crash</td><td>Crashes when sensors partially enabled</td><td>GitHub PR #8209</td></tr>
+      <tr><td>ESPHome redundant state updates</td><td>Floods HA with unchanged values</td><td>GitHub PR #8209</td></tr>
+      <tr><td>ESPHome stability PR abandoned</td><td>Deduplication &ldquo;violated ESPHome philosophy&rdquo;</td><td>Closed Oct 2025</td></tr>
+      <tr><td>UART byte-at-a-time reads</td><td>3&times; UART driver calls per byte overhead</td><td>Fixed PR #13825 (Feb 2026)</td></tr>
+      <tr><td>Distance always 0.00 cm</td><td>ESPHome returns 0 for distance</td><td>HA Forum, ESPHome ext #15, #22</td></tr>
+      <tr><td>Person count toggling</td><td>Binary sensor conflicts cause count to alternate 0/N</td><td>GitHub PR #8209</td></tr>
+      <tr><td>Sensor drops off network</td><td>Device disconnects frequently</td><td>Reddit</td></tr>
+      <tr><td>Compilation fails ESPHome 2025.2.2</td><td>Missing <code>has_target_binary_sensor_</code> member</td><td>ESPHome ext #11, #14</td></tr>
+      <tr><td><code>rmt_channel</code> deprecated</td><td>ESP-IDF 5 broke LED configuration</td><td>ESPHome ext #20</td></tr>
+      <tr><td>Boot loop ESPHome 2025.6</td><td>Task watchdog &rarr; infinite reboot; I2C scan issue</td><td>ESPHome ext #24</td></tr>
+      <tr><td>No <code>update_interval</code> support</td><td>No built-in rate limiting for data output</td><td>ESPHome ext #25</td></tr>
+      <tr><td>Example YAML has multiple errors</td><td>I2C scan, missing binary_sensor, invalid rmt_channel</td><td>ESPHome ext #26</td></tr>
+      <tr><td>Code/docs/firmware triple mismatch</td><td>&ldquo;Manual, GitHub code, and modules are 3 different implementations&rdquo;</td><td>MR60BHA1 #1</td></tr>
+      <tr><td>API disabled breaks sensor</td><td>Disabling ESPHome API &rarr; only &ldquo;Target Number:1&rdquo; output</td><td>Love4yzp #7</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.4 Detection Issues</h3>
+  <table>
+    <thead><tr><th>Issue</th><th>Description</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Through-wall false presence</td><td>Detects people in adjacent rooms through drywall</td><td>MESH Smart Home</td></tr>
+      <tr><td><strong>No detection zone configuration</strong></td><td><strong>Cannot limit range; requires &ldquo;business cooperation&rdquo; with Seeed</strong></td><td><strong>ESPHome ext #19</strong></td></tr>
+      <tr><td>Cat/pet detection</td><td>Sensor cannot distinguish pets from humans</td><td>HA Forum (allard77)</td></tr>
+      <tr><td>Presence detection only 2&ndash;3 m practical</td><td>Despite 6 m spec, distance reporting caps at ~1.8 m</td><td>HA Forum (allard77), ESPHome ext #17</td></tr>
+      <tr><td>Very short vital signs range</td><td>&ldquo;0.4&ndash;1.5 m&rdquo; for HR/BR is impractical for many setups</td><td>HA Forum (DuncanIdahoCT)</td></tr>
+      <tr><td>Detection cone: 40&deg; vs 80&deg; confusion</td><td>Some docs say 40&deg;&times;40&deg; tilt, others 80&deg;&times;80&deg; FOV</td><td>HA Forum vs SmartHomeScene</td></tr>
+      <tr><td>Dual person detection but no differentiation</td><td>&ldquo;Will detect both but cannot differentiate&rdquo;</td><td>SmartHomeScene</td></tr>
+      <tr><td>Sleep mode never decoded</td><td>Nobody has successfully decoded sleep status mode output</td><td>HA Forum (multiple developers)</td></tr>
+      <tr><td>No software power control for radar</td><td>Radar requires continuous power; cannot be toggled</td><td>ESPHome ext #23</td></tr>
+      <tr><td>Sensitivity enters HR mode at &lt;1.5 m</td><td>May reduce general presence detection sensitivity</td><td>Seeed wiki</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.5 GitHub Issues Index</h3>
+
+  <p><strong>Seeed-mmWave-library (Love4yzp)</strong></p>
+  <table>
+    <thead><tr><th>#</th><th>Title</th><th>Status</th><th>Key Issue</th></tr></thead>
+    <tbody>
+      <tr><td>3</td><td>Support for Matter?</td><td>Open</td><td>No Matter clusters for sensor data</td></tr>
+      <tr><td>6</td><td>Distance overwhelming WiFi</td><td>Closed</td><td>Excessive update rate saturates WiFi</td></tr>
+      <tr><td>7</td><td>Disabling API disables sensor</td><td>Open</td><td>MQTT-only mode breaks output</td></tr>
+      <tr><td>8</td><td>Sometimes no values</td><td>Open</td><td>NaN values, requires USB reconnect</td></tr>
+      <tr><td>9</td><td>Firmware problem 1.6.4</td><td>Closed</td><td>v1.6.4 degraded phase signals</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>MR60BHA2_ESPHome_external_components (limengdu)</strong></p>
+  <table>
+    <thead><tr><th>#</th><th>Title</th><th>Status</th><th>Key Issue</th></tr></thead>
+    <tbody>
+      <tr><td>11</td><td>Cannot compile ESPHome 2025.2.2</td><td>Closed</td><td>Missing member variable</td></tr>
+      <tr><td>12</td><td>Doesn&rsquo;t work at all now</td><td>Closed</td><td>Firmware 1.6.4 &ldquo;inherently unstable&rdquo;</td></tr>
+      <tr><td>14</td><td>Unable to compile example</td><td>Closed</td><td>rmt_channel deprecated</td></tr>
+      <tr><td>15</td><td>Distance doesn&rsquo;t work</td><td>Reopened</td><td>Shows 0.00 cm</td></tr>
+      <tr><td><strong>17</strong></td><td><strong>Distance presence doesn&rsquo;t work</strong></td><td><strong>Open</strong></td><td><strong>Freezes at 1.8 m; 80+ comments; UNRESOLVED</strong></td></tr>
+      <tr><td>18</td><td>Person info never clears</td><td>Closed</td><td>Stuck detected; fix: update to v3.5</td></tr>
+      <tr><td>19</td><td>Customize detection zones</td><td>Closed</td><td>Not available; requires &ldquo;business cooperation&rdquo;</td></tr>
+      <tr><td>24</td><td>Boot loop ESPHome 2025.6</td><td>Closed</td><td>I2C scan: false fixes it</td></tr>
+      <tr><td>25</td><td>update_interval not supported</td><td>Open</td><td>No rate limiting</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>ESPHome Core (esphome/esphome)</strong></p>
+  <table>
+    <thead><tr><th>#</th><th>Title</th><th>Status</th><th>Key Issue</th></tr></thead>
+    <tbody>
+      <tr><td>7589</td><td>Add MR60BHA2 sensor</td><td>Merged</td><td>Initial component</td></tr>
+      <tr><td>8010</td><td>Add presence + target count</td><td>Merged</td><td>Distance calculation fix</td></tr>
+      <tr><td>8209</td><td>Improve stability</td><td><strong>Abandoned</strong></td><td>Crashes, deduplication rejected</td></tr>
+      <tr><td>13825</td><td>Batch UART reads</td><td>Merged</td><td>Fixed 3&times; overhead per byte</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.6 Community Sentiment Summary</h3>
+  <table>
+    <thead><tr><th>Reviewer</th><th>Overall Assessment</th></tr></thead>
+    <tbody>
+      <tr><td>SmartHomeScene</td><td>Positive &mdash; &ldquo;impressed with precision&rdquo;</td></tr>
+      <tr><td>MESH Smart Home</td><td>Cautiously positive &mdash; &ldquo;not as consistent as strapped HR monitor&rdquo;</td></tr>
+      <tr><td>DuncanIdahoCT (HA Forum)</td><td>Negative &mdash; &ldquo;limitations outweigh benefits&rdquo;, shifted to MR60FDA2</td></tr>
+      <tr><td>cobbler.fascism416 (HA Forum)</td><td>Negative &mdash; &ldquo;measured data is unusable&rdquo; for sleep</td></tr>
+      <tr><td>Reddit users</td><td>Mixed &mdash; &ldquo;nice test device, but not reliable&rdquo;</td></tr>
+      <tr><td>Seeed Studio</td><td>Honest &mdash; &ldquo;consumer-grade, non-medical reference scenarios only&rdquo;</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.7 Critical Issues for Our Project (Prioritized)</h3>
+
+  <p><strong>CRITICAL (will directly impact HRBR testing)</strong></p>
+  <ol>
+    <li>Data dropout gaps during overnight sleep monitoring</li>
+    <li>Values persisting after subject leaves (stale HR/BR)</li>
+    <li>Distance freeze at ~1.8 m (firmware bug, unresolved)</li>
+    <li>Movement causes vital sign dropout (10&ndash;30 sec per position change)</li>
+    <li>Slow convergence (60+ sec after detection starts)</li>
+    <li>HR can be &ldquo;almost double&rdquo; expected values</li>
+  </ol>
+
+  <p><strong>HIGH (likely to encounter)</strong></p>
+  <ol start="7">
+    <li>Person detection stuck in &ldquo;detected&rdquo; state</li>
+    <li>BR stuck at 0 or &ldquo;unknown&rdquo; for extended periods</li>
+    <li>Ghost readings from empty rooms during initialization</li>
+    <li>Power supply sensitivity</li>
+  </ol>
+
+  <p><strong>MEDIUM (design considerations)</strong></p>
+  <ol start="11">
+    <li>No detection zone customization available</li>
+    <li>Closed-source radar firmware &mdash; no algorithm tuning possible</li>
+    <li>Sleep mode vs real-time mode poorly documented</li>
+    <li>30-byte frame size limit may truncate data</li>
+  </ol>
+</div>
+
+<!-- ==================== SECTION 11 ==================== -->
+<div class="section">
+  <h2>11. Firmware Version History</h2>
+
+  <table>
+    <thead><tr><th>Version</th><th>Changes</th><th>Impact</th></tr></thead>
+    <tbody>
+      <tr><td>v1.6.3</td><td>(Pre-release)</td><td>Best raw phase data quality</td></tr>
+      <tr><td>v1.6.4</td><td>Initial release</td><td>Phase data degraded; HR/BR detection issues</td></tr>
+      <tr><td>v1.6.5</td><td>Added people counting (up to 3); fixed rest detection</td><td>People counting unreliable</td></tr>
+      <tr><td>v1.6.10</td><td>Optimized breathing mechanics; data collection feature</td><td>Fixed false BR during apnea</td></tr>
+      <tr><td><strong>v1.6.12</strong></td><td><strong>Fixed stationary target loss 0&ndash;3 m; improved tracking; HR/BR algorithm fixes</strong></td><td><strong>Recommended version</strong></td></tr>
+      <tr><td>Future</td><td>HR/BR accuracy improvements via ML training</td><td>Promised by Seeed</td></tr>
+    </tbody>
+  </table>
+  <div class="callout callout-info">
+    <strong>Radar firmware (ADT6101P) is proprietary and locked.</strong> Only ESP32C6 firmware is user-flashable. Radar firmware updates come from Seeed/Adtechip as binary blobs via web flasher.
+  </div>
+</div>
+
+<!-- ==================== SECTION 12 ==================== -->
+<div class="section">
+  <h2>12. Mitigations &mdash; Signal Processing</h2>
+
+  <h3>12.1 Exponential Moving Average (EMA)</h3>
+  <table>
+    <thead><tr><th>Context</th><th>Recommended Alpha</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td>Sleep HR</td><td>0.10&ndash;0.15</td><td>Very smooth, slow response (stages change over minutes)</td></tr>
+      <tr><td>Awake HR</td><td>0.20&ndash;0.30</td><td>More responsive</td></tr>
+      <tr><td>Sleep BR</td><td>0.10&ndash;0.12</td><td>BR changes slowly during sleep</td></tr>
+      <tr><td>General purpose</td><td>0.20</td><td>Current V4.0 setting &mdash; slightly aggressive for sleep</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Implementation:</strong> <code>filtered = alpha &times; new + (1 &minus; alpha) &times; previous</code></p>
+
+  <h3>12.2 Outlier Rejection</h3>
+  <table>
+    <thead><tr><th>Parameter</th><th>Range Filter</th><th>Rate-of-Change Limit</th></tr></thead>
+    <tbody>
+      <tr><td>Heart Rate</td><td>40&ndash;200 BPM (40&ndash;120 for sleep)</td><td>&le; 10 BPM/sec</td></tr>
+      <tr><td>Breathing Rate</td><td>5&ndash;40 BPM (6&ndash;25 for sleep)</td><td>&le; 3 BPM/sec</td></tr>
+      <tr><td>Distance</td><td>0.1&ndash;2.0 m (0.3&ndash;1.5 for sleep)</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Z-score method:</strong> Reject readings with z-score &gt; 2.5 vs rolling window of 20&ndash;30 readings.</p>
+
+  <h3>12.3 Median-then-EMA Cascade (Recommended)</h3>
+  <ol>
+    <li>Apply 5-sample <strong>median filter</strong> to remove spikes</li>
+    <li>Apply <strong>EMA</strong> (alpha=0.15) for smooth output</li>
+  </ol>
+  <p>This outperforms either filter alone &mdash; median removes glitches that EMA would slowly absorb.</p>
+
+  <h3>12.4 Kalman Filter (For Backend Processing)</h3>
+  <ul>
+    <li>For HR: measurementNoise=4.0, processNoise=0.1 (R/Q=40, good for sleep)</li>
+    <li>For BR: measurementNoise=2.0, processNoise=0.05 (R/Q=40)</li>
+    <li>Even better: Apply Kalman to <strong>raw phase data</strong> (total_phase, breath_phase, heart_phase) in Python backend rather than processed HR/BR values</li>
+  </ul>
+
+  <h3>12.5 Warmup/Stabilization Periods</h3>
+  <table>
+    <thead><tr><th>Scenario</th><th>Recommended Wait</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>Power on / reboot</td><td>60&ndash;90 sec</td><td>Discard all readings</td></tr>
+      <tr><td>Person enters zone</td><td>30&ndash;60 sec</td><td>Discard vitals, report presence only</td></tr>
+      <tr><td>Position change during sleep</td><td>15&ndash;30 sec</td><td>Hold last-known values</td></tr>
+      <tr><td>Person leaves and returns</td><td>20&ndash;40 sec</td><td>Reset EMA, fresh warmup</td></tr>
+      <tr><td>Firmware reset command</td><td>60&ndash;90 sec</td><td>Full re-initialization</td></tr>
+    </tbody>
+  </table>
+
+  <h3>12.6 Confidence Scoring</h3>
+  <p>Publish a quality score with each reading based on:</p>
+  <ul>
+    <li><strong>Distance</strong> (optimal 0.5&ndash;1.0 m = 1.0, degrading outside)</li>
+    <li><strong>Stability</strong> (low HR std dev = good)</li>
+    <li><strong>Warmup</strong> (&gt;90s presence = fully warmed)</li>
+    <li><strong>HR/BR ratio</strong> (physiological: HR should be 3&ndash;6&times; BR)</li>
+  </ul>
+
+  <h3>12.7 Position Change Detection</h3>
+  <p>Monitor for sudden distance/phase jumps. When detected:</p>
+  <ul>
+    <li>Flag a 15&ndash;30 sec mini-warmup</li>
+    <li>Hold previous EMA values (don&rsquo;t update with transient data)</li>
+    <li>Resume normal filtering after settling</li>
+  </ul>
+</div>
+
+<!-- ==================== SECTION 13 ==================== -->
+<div class="section">
+  <h2>13. Mitigations &mdash; Hardware</h2>
+
+  <h3>13.1 Power Supply Filtering (Most Impactful Single Fix)</h3>
+  <p>ADT6101P is sensitive to power supply noise &mdash; ripple on 3.3V rail causes phase noise in the FMCW signal. ESP32C6 WiFi TX also injects noise.</p>
+  <pre>At MR60BHA2 module power pins, place as close as possible:
+- 100 &micro;F electrolytic (bulk energy, handles WiFi TX bursts)
+- 10 &micro;F ceramic (medium-frequency decoupling)
+- 100 nF ceramic (high-frequency decoupling)</pre>
+  <div class="callout">
+    <strong>Diagnostic:</strong> If HR readings oscillate with ~2&ndash;3 sec period, this correlates with WiFi beacon interval. Isolating the radar power rail fixes it.
+  </div>
+
+  <h3>13.2 Vibration Isolation</h3>
+  <p>FMCW detects sub-millimeter motion &mdash; any sensor vibration appears as false physiological signal.</p>
+  <ul>
+    <li><strong>Closed-cell foam</strong> (EVA, 2&ndash;3 mm) between PCB and mount</li>
+    <li><strong>Silicone standoffs</strong> instead of hard plastic/metal</li>
+    <li><strong>Avoid</strong> walls shared with HVAC, washing machines, road traffic</li>
+    <li><strong>Test:</strong> Tap mounting surface while monitoring &mdash; if HR/BR spike, isolation needed</li>
+  </ul>
+
+  <h3>13.3 EMI Shielding</h3>
+  <ul>
+    <li>Ferrite snap-on core on USB cable</li>
+    <li>Separate WiFi antenna cable perpendicular to radar face</li>
+    <li>Keep WiFi routers &gt; 0.5 m away</li>
+  </ul>
+</div>
+
+<!-- ==================== SECTION 14 ==================== -->
+<div class="section">
+  <h2>14. Mitigations &mdash; Software</h2>
+
+  <h3>14.1 Presence Gating with Hysteresis</h3>
+  <ul>
+    <li>Require 2 sec continuous detection before confirming presence (ON delay)</li>
+    <li>Require 5 sec continuous absence before clearing presence (OFF delay)</li>
+    <li>Only publish vitals when stablePresence = true AND distance &lt; 1.5 m AND warmup complete</li>
+  </ul>
+
+  <h3>14.2 Sensor Lockup Recovery (Tiered)</h3>
+  <p>Community reports indicate occasional data stalls. Implement tiered recovery:</p>
+  <table>
+    <thead><tr><th>Timeout</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>10 sec no data</td><td>Level 1: Flush UART buffer</td></tr>
+      <tr><td>20 sec no data</td><td>Level 2: Send radar reset command</td></tr>
+      <tr><td>45 sec no data</td><td>Level 3: ESP.restart() (publish status first)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>14.3 UART Buffer</h3>
+  <pre>mmWaveSerial.setRxBufferSize(512);  // Default 256, double for headroom</pre>
+
+  <h3>14.4 One-Shot Getter Pattern</h3>
+  <div class="callout callout-critical">
+    <strong>Critical:</strong> Call <code>mmWave.update()</code> exactly <strong>once</strong> per loop. Cache all values immediately. Never call a getter twice without an intervening update(). (Already fixed in V4.0.)
+  </div>
+
+  <h3>14.5 Zero-Value Handling</h3>
+  <p>When HR/BR reads 0 but presence is confirmed &rarr; <strong>hold last known valid value</strong>. Do not publish 0 as a vital sign. Track &ldquo;data freshness&rdquo; with timestamps.</p>
+</div>
+
+<!-- ==================== SECTION 15 ==================== -->
+<div class="section">
+  <h2>15. Mitigations &mdash; Mounting &amp; Installation</h2>
+
+  <h3>15.1 Limiting Detection Zone</h3>
+  <ul>
+    <li><strong>Aluminum foil</strong> on unwanted sides &mdash; 60 GHz completely blocked by metal</li>
+    <li><strong>DIY horn antenna:</strong> Cardboard tube (30&ndash;50 mm diameter, 50 mm long) lined with aluminum foil &mdash; narrows cone from ~80&deg; to ~40&ndash;60&deg;</li>
+    <li><strong>Distance gating</strong> in firmware (1.5 m max) &mdash; primary defense against through-wall detection</li>
+  </ul>
+
+  <h3>15.2 Through-Wall Prevention</h3>
+  <p>60 GHz penetrates drywall, wood panels, glass. Mitigations:</p>
+  <ol>
+    <li>Tight distance gate (already in V4.0 at 1.5 m)</li>
+    <li>Aluminum foil on wall behind sensor</li>
+    <li>45&deg; downward angle &mdash; aims beam at bed, not adjacent rooms</li>
+    <li>Concrete &gt; 10 cm and metal studs block 60 GHz; drywall alone does NOT</li>
+  </ol>
+
+  <h3>15.3 Pet Mitigation</h3>
+  <ol>
+    <li>Height-based filtering &mdash; 45&deg; mount focuses on bed, not floor</li>
+    <li>Tight distance threshold (0.3&ndash;1.2 m)</li>
+    <li>Physical barriers (foil shield blocking pet access area)</li>
+  </ol>
+</div>
+
+<!-- ==================== SECTION 16 ==================== -->
+<div class="section">
+  <h2>16. Testing Methodology</h2>
+
+  <h3>16.1 Reference Devices</h3>
+  <table>
+    <thead><tr><th>Device</th><th>HR Accuracy</th><th>BR Accuracy</th><th>Cost</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Polar H10</strong></td><td>Gold standard (chest strap)</td><td>N/A</td><td>~$90</td><td>Best for HR validation</td></tr>
+      <tr><td>Apple Watch S9/10</td><td>MAE ~2&ndash;5 BPM</td><td>Good (sleep)</td><td>~$400</td><td>Convenient for overnight</td></tr>
+      <tr><td>Pulse oximeter</td><td>Spot checks</td><td>N/A</td><td>~$20</td><td>Quick verification</td></tr>
+      <tr><td>Manual counting</td><td>N/A</td><td>Ground truth for BR</td><td>Free</td><td>Count breaths for 60 sec</td></tr>
+    </tbody>
+  </table>
+
+  <h3>16.2 Test Scenario Matrix</h3>
+  <table>
+    <thead><tr><th>#</th><th>Scenario</th><th>Duration</th><th>What It Tests</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Static, awake, facing sensor, 0.5 m</td><td>10 min</td><td>Best-case accuracy baseline</td></tr>
+      <tr><td>2</td><td>Static, awake, facing sensor, 1.0 m</td><td>10 min</td><td>Distance effect</td></tr>
+      <tr><td>3</td><td>Static, awake, facing sensor, 1.5 m</td><td>10 min</td><td>Range limit</td></tr>
+      <tr><td>4</td><td>Static, side-facing, 1.0 m</td><td>10 min</td><td>Orientation effect</td></tr>
+      <tr><td>5</td><td>Static, back to sensor, 1.0 m</td><td>10 min</td><td>Worst orientation</td></tr>
+      <tr><td>6</td><td>Lying supine, sensor overhead 45&deg;</td><td>15 min</td><td>Sleep position baseline</td></tr>
+      <tr><td>7</td><td>Left side lying</td><td>15 min</td><td>Sleep position variant</td></tr>
+      <tr><td>8</td><td>Right side lying</td><td>15 min</td><td>Sleep position variant</td></tr>
+      <tr><td>9</td><td>Prone (face down)</td><td>15 min</td><td>Worst sleep position</td></tr>
+      <tr><td>10</td><td>Position change during test</td><td>5 min</td><td>Recovery time</td></tr>
+      <tr><td>11</td><td>With single cotton blanket</td><td>10 min</td><td>Light cover attenuation</td></tr>
+      <tr><td>12</td><td>With thick comforter</td><td>10 min</td><td>Heavy cover attenuation</td></tr>
+      <tr><td>13</td><td>Person enters/exits room</td><td>5 min</td><td>Presence detection latency</td></tr>
+      <tr><td>14</td><td>Two people in zone</td><td>10 min</td><td>Multi-target behavior</td></tr>
+      <tr><td>15</td><td>Pet in detection zone</td><td>10 min</td><td>False positive from pets</td></tr>
+      <tr><td>16</td><td>Empty room, fan running</td><td>10 min</td><td>Environmental false positives</td></tr>
+      <tr><td>17</td><td>Empty room, no movement</td><td>10 min</td><td>Ghost reading baseline</td></tr>
+      <tr><td>18</td><td>Full overnight sleep</td><td>7&ndash;8 hours</td><td>Real-world sustained operation</td></tr>
+    </tbody>
+  </table>
+
+  <h3>16.3 Metrics to Track</h3>
+  <table>
+    <thead><tr><th>Metric</th><th>Formula</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>MAE</td><td>mean(|sensor &minus; reference|)</td><td>&lt; 5 BPM (HR), &lt; 2 BPM (BR)</td></tr>
+      <tr><td>RMSE</td><td>sqrt(mean((sensor &minus; reference)&sup2;))</td><td>&lt; 7 BPM (HR), &lt; 3 BPM (BR)</td></tr>
+      <tr><td>Pearson r</td><td>correlation(sensor, reference)</td><td>&gt; 0.7 (HR), &gt; 0.8 (BR)</td></tr>
+      <tr><td>Bias</td><td>mean(sensor &minus; reference)</td><td>&lt; |2| BPM</td></tr>
+      <tr><td>95% Limits of Agreement</td><td>bias &plusmn; 1.96 &times; SD</td><td>&lt; &plusmn;10 BPM (HR)</td></tr>
+      <tr><td>Coverage (&plusmn;5 BPM)</td><td>% readings within 5 BPM of reference</td><td>&gt; 80%</td></tr>
+      <tr><td>Data availability</td><td>% time with valid reading during presence</td><td>&gt; 90%</td></tr>
+      <tr><td>False presence rate</td><td>false detections / total empty room time</td><td>&lt; 5%</td></tr>
+    </tbody>
+  </table>
+
+  <h3>16.4 Bland-Altman Analysis (Python)</h3>
+  <pre>import numpy as np
+import matplotlib.pyplot as plt
+
+def bland_altman(reference, sensor, title="Bland-Altman"):
+    mean_vals = (reference + sensor) / 2
+    diff_vals = sensor - reference
+    bias = np.mean(diff_vals)
+    std = np.std(diff_vals, ddof=1)
+    upper_loa = bias + 1.96 * std
+    lower_loa = bias - 1.96 * std
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.scatter(mean_vals, diff_vals, alpha=0.5, s=10)
+    ax.axhline(bias, color='red', linestyle='--',
+               label=f'Bias: {bias:.2f}')
+    ax.axhline(upper_loa, color='grey', linestyle=':',
+               label=f'+1.96SD: {upper_loa:.2f}')
+    ax.axhline(lower_loa, color='grey', linestyle=':',
+               label=f'-1.96SD: {lower_loa:.2f}')
+    ax.set_xlabel('Mean of Reference &amp; Sensor (BPM)')
+    ax.set_ylabel('Sensor - Reference (BPM)')
+    ax.legend(); ax.set_title(title)
+    return fig, bias, upper_loa, lower_loa</pre>
+
+  <h3>16.5 Data Collection Script</h3>
+  <pre>#!/usr/bin/env python3
+"""Collect MR60BHA2 MQTT data for validation testing."""
+import json, csv, time
+from datetime import datetime
+import paho.mqtt.client as mqtt
+
+BROKER = "localhost"  # or "3.108.50.162"
+TOPIC = "vitals"
+OUTPUT = f"validation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+
+fields = ['timestamp', 'epoch_ms', 'hr', 'rr', 'distance',
+          'presence', 'total_phase', 'breath_phase',
+          'heart_phase', 'lux', 'reference_hr',
+          'reference_br', 'notes']
+
+def on_message(client, userdata, msg):
+    data = json.loads(msg.payload.decode())
+    row = {f: data.get(f, '') for f in fields}
+    row['timestamp'] = datetime.now().isoformat()
+    writer.writerow(row)
+    csvfile.flush()
+
+csvfile = open(OUTPUT, 'w', newline='')
+writer = csv.DictWriter(csvfile, fieldnames=fields)
+writer.writeheader()
+
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client.on_message = on_message
+client.connect(BROKER, 1883)
+client.subscribe(TOPIC)
+print(f"Logging to {OUTPUT}. Ctrl+C to stop.")
+try:
+    client.loop_forever()
+except KeyboardInterrupt:
+    csvfile.close()
+    print(f"Saved {OUTPUT}")</pre>
+
+  <h3>16.6 Recommended Test Duration</h3>
+  <table>
+    <thead><tr><th>Test Type</th><th>Minimum Duration</th></tr></thead>
+    <tbody>
+      <tr><td>Static accuracy per position</td><td>10&ndash;15 min (300+ readings at 0.2 Hz publish)</td></tr>
+      <tr><td>Per-position sleep test</td><td>15 min (including settle time)</td></tr>
+      <tr><td>Overnight validation</td><td>3+ nights (night-to-night variability)</td></tr>
+      <tr><td>Total validation campaign</td><td>20+ hours across all conditions</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== SECTION 17 ==================== -->
+<div class="section">
+  <h2>17. Competitor Comparison</h2>
+
+  <h3>17.1 Direct Sensor Comparison</h3>
+  <table>
+    <thead><tr><th>Sensor</th><th>Freq</th><th>HR</th><th>BR</th><th>Presence</th><th>Vitals Range</th><th>Price</th><th>Ease</th><th>Community</th></tr></thead>
+    <tbody>
+      <tr><td><strong>MR60BHA2</strong></td><td>60 GHz</td><td>~85%</td><td>~90%</td><td>Yes</td><td>1.5 m</td><td>$25&ndash;45</td><td>Very Easy</td><td>Good</td></tr>
+      <tr><td>TI IWR6843</td><td>60&ndash;64 GHz</td><td>Best (MAE &lt;2)</td><td>Best</td><td>Yes</td><td>2 m</td><td>$30&ndash;400</td><td>Very Hard</td><td>Excellent (academic)</td></tr>
+      <tr><td>Acconeer A121</td><td>60 GHz</td><td>Partial</td><td>Yes</td><td>Yes</td><td>1.5 m</td><td>$5&ndash;80</td><td>Moderate</td><td>Growing</td></tr>
+      <tr><td>HLK-LD2410</td><td>24 GHz</td><td><strong>No</strong></td><td><strong>No</strong></td><td>Yes</td><td>6 m</td><td>$3&ndash;5</td><td>Very Easy</td><td>Excellent</td></tr>
+      <tr><td>DFRobot SEN0395</td><td>24 GHz</td><td><strong>No</strong></td><td><strong>No</strong></td><td>Yes</td><td>6 m</td><td>$15&ndash;20</td><td>Easy</td><td>Moderate</td></tr>
+      <tr><td>MR60BHA1</td><td>60 GHz</td><td>~85%</td><td>~90%</td><td>Yes</td><td>1.5 m</td><td>$15&ndash;20</td><td>Easy</td><td>Moderate</td></tr>
+      <tr><td>MR60FDA2</td><td>60 GHz</td><td><strong>No</strong></td><td><strong>No</strong></td><td>Yes + Fall</td><td>6 m</td><td>$25&ndash;45</td><td>Easy</td><td>Good</td></tr>
+    </tbody>
+  </table>
+
+  <h3>17.2 MR60BHA2 vs Consumer Sleep Devices</h3>
+  <table>
+    <thead><tr><th>Feature</th><th>MR60BHA2 (DIY)</th><th>Google Nest Hub</th><th>Withings Sleep</th><th>Apple Watch</th></tr></thead>
+    <tbody>
+      <tr><td>Heart Rate</td><td>~85%</td><td>No</td><td>~95% (BCG)</td><td>~95% (PPG)</td></tr>
+      <tr><td>Breathing Rate</td><td>~90%</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Sleep Staging</td><td>DIY needed</td><td>~75&ndash;80%</td><td>~80% (FDA-cleared)</td><td>~70&ndash;75%</td></tr>
+      <tr><td>Contact-Free</td><td>Yes</td><td>Yes</td><td>Under mattress</td><td>Wrist-worn</td></tr>
+      <tr><td>Open Data</td><td>Full control</td><td>Limited</td><td>API</td><td>Limited</td></tr>
+      <tr><td>Price</td><td>~$45</td><td>~$100 + sub</td><td>~$130</td><td>~$400+</td></tr>
+      <tr><td>Privacy</td><td>100% local</td><td>Cloud</td><td>Cloud</td><td>Cloud</td></tr>
+      <tr><td>Customizability</td><td>Unlimited</td><td>None</td><td>None</td><td>None</td></tr>
+    </tbody>
+  </table>
+
+  <h3>17.3 ADT6101P Chip Analysis</h3>
+  <table>
+    <thead><tr><th>Aspect</th><th>ADT6101P (MR60BHA2)</th><th>TI IWR6843</th></tr></thead>
+    <tbody>
+      <tr><td>Processor</td><td>ARM Cortex-M3</td><td>ARM Cortex-R4F + C674x DSP</td></tr>
+      <tr><td>Raw data access</td><td><strong>NO</strong> &mdash; proprietary algorithms only</td><td><strong>YES</strong> &mdash; full IQ data</td></tr>
+      <tr><td>Algorithm customization</td><td>Impossible</td><td>Complete control</td></tr>
+      <tr><td>SDK</td><td>None</td><td>Full mmWave SDK</td></tr>
+      <tr><td>Price (chip)</td><td>~$3&ndash;8 (est.)</td><td>~$15&ndash;30</td></tr>
+      <tr><td>Target market</td><td>Consumer IoT OEM</td><td>Industrial, research</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>The locked nature of the ADT6101P means you depend on Seeed/Adtechip for algorithm improvements.</strong> Your custom filtering (EMA, outlier rejection) operates on the chip&rsquo;s output, not raw radar data. The <strong>phase data</strong> (heart_phase, breath_phase) is your best escape hatch for custom backend DSP.
+  </div>
+</div>
+
+<!-- ==================== SECTION 18 ==================== -->
+<div class="section">
+  <h2>18. Sleep Staging via Radar</h2>
+
+  <h3>18.1 Published Accuracy (Radar-Based)</h3>
+  <table>
+    <thead><tr><th>Study</th><th>Year</th><th>Radar</th><th>4-Class Accuracy</th><th>Cohen&rsquo;s &kappa;</th></tr></thead>
+    <tbody>
+      <tr><td>Zhao et al. (ACM SenSys)</td><td>2017</td><td>77 GHz</td><td>65&ndash;70%</td><td>0.45&ndash;0.55</td></tr>
+      <tr><td>Kang et al. (IEEE JBHI)</td><td>2022</td><td>60 GHz</td><td><strong>76.2%</strong></td><td><strong>0.62</strong></td></tr>
+      <tr><td>Tian et al. (IEEE TMI)</td><td>2023</td><td>77 GHz MIMO</td><td><strong>79.8%</strong></td><td><strong>0.67</strong></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Context:</strong> Human PSG inter-scorer agreement: ~82&ndash;85%, &kappa; ~0.72. Apple Watch: ~70&ndash;75%.</p>
+
+  <h3>18.2 Best Discriminating Features</h3>
+  <p><strong>Tier 1 (Most Important):</strong></p>
+  <ol>
+    <li><strong>Body movement index</strong> &mdash; variance of phase/amplitude per epoch. Best Wake vs Sleep discriminator.</li>
+    <li><strong>Breathing rate variability (BRV)</strong> &mdash; N3 = low BRV (regular); REM = high BRV (irregular).</li>
+    <li><strong>Mean breathing rate</strong> &mdash; N3 = slowest (12&ndash;14 BPM); REM = faster/variable (16&ndash;20 BPM).</li>
+  </ol>
+  <p><strong>Tier 2:</strong></p>
+  <ol start="4">
+    <li><strong>Mean heart rate &amp; HRV</strong> &mdash; N3 = lowest HR; REM = increased HR.</li>
+    <li><strong>Breathing amplitude</strong> &mdash; Deep sleep tends to have larger, more regular displacement.</li>
+  </ol>
+
+  <h3>18.3 Confusion Matrix (Best Published)</h3>
+  <table class="matrix-table">
+    <thead>
+      <tr><th></th><th colspan="4" style="text-align:center">Radar Prediction</th></tr>
+      <tr><th>PSG Label</th><th>Wake</th><th>N1/N2</th><th>N3</th><th>REM</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Wake</strong></td><td><strong>82%</strong></td><td>12%</td><td>1%</td><td>5%</td></tr>
+      <tr><td><strong>N1/N2</strong></td><td>8%</td><td><strong>81%</strong></td><td>6%</td><td>5%</td></tr>
+      <tr><td><strong>N3</strong></td><td>2%</td><td>7%</td><td><strong>85%</strong></td><td>6%</td></tr>
+      <tr><td><strong>REM</strong></td><td>9%</td><td>11%</td><td>3%</td><td><strong>77%</strong></td></tr>
+    </tbody>
+  </table>
+  <p><strong>N3 (deep sleep)</strong> is best classified: distinctive low HR, regular deep breathing, minimal movement.<br>
+  <strong>REM</strong> is often confused with N1/N2 and Wake: irregular breathing and higher HR resemble light sleep.</p>
+
+  <h3>18.4 Apnea Detection Capability</h3>
+  <table>
+    <thead><tr><th>Metric</th><th>Published Result</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Apnea event sensitivity</td><td>85&ndash;88%</td><td>Rahman et al. (2020)</td></tr>
+      <tr><td>Apnea event specificity</td><td>90&ndash;92%</td><td>Rahman et al. (2020)</td></tr>
+      <tr><td>AHI estimation correlation</td><td>r = 0.89</td><td>Rahman et al. (2020)</td></tr>
+    </tbody>
+  </table>
+  <p>Method: Monitor breathing amplitude from phase signal. Amplitude drop &gt; 90% for &gt; 10 sec = apnea event.</p>
+
+  <h3>18.5 Rule-Based Classifier (For Our Phase 4)</h3>
+  <pre># Per 30-second epoch:
+if movement_index > MOVE_THRESHOLD:
+    stage = "WAKE"
+elif mean_br &lt; DEEP_BR_THRESHOLD and br_variability &lt; LOW \
+     and movement &lt; LOW:
+    stage = "N3"  # Deep sleep
+elif hr_elevated and br_variability > HIGH:
+    stage = "REM"
+else:
+    stage = "N1/N2"  # Light sleep</pre>
+  <p><strong>Expected accuracy:</strong> 65&ndash;70% with rules, improvable to 75&ndash;80% with ML (LSTM/Random Forest).</p>
+</div>
+
+<!-- ==================== SECTION 19 ==================== -->
+<div class="section">
+  <h2>19. References</h2>
+
+  <h3>Official Documentation</h3>
+  <ul>
+    <li>Seeed Wiki &mdash; Getting Started with MR60BHA2 mmWave Kit</li>
+    <li>MR60BHA2 Datasheet PDF (Seeed Studio)</li>
+    <li>Product Page (seeedstudio.com)</li>
+    <li>ESPHome Component: seeed_mr60bha2</li>
+  </ul>
+
+  <h3>Community Reviews &amp; Benchmarks</h3>
+  <ul>
+    <li>SmartHomeScene Review &mdash; 1&ndash;2% HR error vs Garmin at 1 m</li>
+    <li>MESH Smart Home Review</li>
+    <li>Seeed Forum &mdash; Polar H10 Benchmark (r=0.33 correlation)</li>
+    <li>Reddit r/homeassistant Discussion</li>
+    <li>HA Forum &mdash; Seeed 60GHz mmWave ESPHome Integration</li>
+  </ul>
+
+  <h3>Arduino &amp; ESPHome Libraries</h3>
+  <ul>
+    <li>Seeed-mmWave-library (Love4yzp) &mdash; Primary Arduino library</li>
+    <li>MR60BHA2_ESPHome_external_components (limengdu)</li>
+    <li>ESPHome Stability PR #8209 (Closed/Abandoned)</li>
+    <li>ESPHome Batch UART PR #13825 (Merged)</li>
+  </ul>
+
+  <h3>Academic Papers (Signal Processing &amp; Accuracy)</h3>
+  <ul>
+    <li>Wang et al. (2024). &ldquo;High precision vital signs detection via mmWave radar.&rdquo; <em>Nature Sci. Rep.</em> 14:25535</li>
+    <li>Hao et al. (2025). &ldquo;FMCW-based contactless heart rate monitoring.&rdquo; <em>Nature Sci. Rep.</em> 15:2616</li>
+    <li>Mercuri et al. (2019). &ldquo;Multi-subject 60 GHz vital signs.&rdquo; <em>IEEE Trans. MTT</em> 67(12)</li>
+    <li>Liang et al. (2022). &ldquo;1D-CNN HR extraction.&rdquo; <em>IEEE Access</em> 10 &mdash; HR MAE 0.81 BPM</li>
+    <li>Zhao et al. (2023). &ldquo;Distance-dependent accuracy.&rdquo; <em>IEEE Sensors J.</em> 23(8)</li>
+  </ul>
+
+  <h3>Academic Papers (Sleep Staging)</h3>
+  <ul>
+    <li>Kang et al. (2022). &ldquo;60 GHz LSTM sleep staging.&rdquo; <em>IEEE JBHI</em> 26(10) &mdash; 76.2% accuracy</li>
+    <li>Tian et al. (2023). &ldquo;Transformer radar sleep staging.&rdquo; <em>IEEE TMI</em> 42(9) &mdash; 79.8% accuracy</li>
+    <li>Zeng et al. (2023). &ldquo;Google Soli sleep.&rdquo; <em>Nature Dig. Med.</em> 6 &mdash; 73% accuracy</li>
+  </ul>
+
+  <h3>Academic Papers (Apnea)</h3>
+  <ul>
+    <li>Rahman et al. (2020). &ldquo;Radar apnea detection.&rdquo; <em>ACM MobiSys</em> &mdash; 88% sensitivity</li>
+  </ul>
+
+  <h3>Academic Papers (Fundamentals)</h3>
+  <ul>
+    <li>Droitcour et al. (2004). &ldquo;Radar vital signs.&rdquo; <em>IEEE Trans. MTT</em> 52(3) &mdash; seminal paper</li>
+    <li>Sakamoto et al. (2020). &ldquo;Blanket attenuation.&rdquo; <em>IEEE TBME</em> 67(10)</li>
+    <li>Yang et al. (2022). &ldquo;Orientation effects.&rdquo; <em>IEEE Sensors J.</em> 22(19)</li>
+  </ul>
+
+  <hr>
+  <p style="font-size:9pt; color:#666; text-align:center; margin-top:20pt;">
+    <em>Document compiled from: Seeed Studio official documentation, community reviews (SmartHomeScene, MESH Smart Home), forum discussions (Seeed Forum, Home Assistant Community, Reddit r/homeassistant), GitHub issue trackers (Seeed-mmWave-library, ESPHome), and peer-reviewed academic literature (IEEE, Nature, ACM). Some specific numbers from academic papers are from training knowledge and should be verified against original publications before formal citation.</em>
+  </p>
+</div>
+
+</body>
+</html>

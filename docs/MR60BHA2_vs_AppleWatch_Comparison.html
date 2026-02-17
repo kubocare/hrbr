@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MR60BHA2 vs Apple Watch - Vital Signs Comparison</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242835;
+      --border: #2e3345;
+      --text: #e4e6ef;
+      --text-muted: #8b8fa3;
+      --accent: #6c8cff;
+      --accent-glow: rgba(108, 140, 255, 0.15);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.1);
+      --red: #f87171;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 2rem 0;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #6c8cff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .section {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      padding-left: 0.75rem;
+      border-left: 3px solid var(--accent);
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    thead th {
+      background: var(--surface2);
+      padding: 0.875rem 1.25rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th:first-child { border-radius: 12px 0 0 0; }
+    thead th:last-child { border-radius: 0 12px 0 0; }
+
+    thead th.col-radar { color: var(--accent); }
+    thead th.col-apple { color: #f87171; }
+    thead th.col-winner { color: var(--green); }
+
+    tbody td {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr:hover { background: rgba(108, 140, 255, 0.04); }
+
+    td:first-child {
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-radar {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid rgba(108, 140, 255, 0.25);
+    }
+
+    .badge-apple {
+      background: rgba(248, 113, 113, 0.1);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+
+    .badge-tie {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .verdict-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      margin-top: 2rem;
+    }
+
+    .verdict-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: var(--green);
+    }
+
+    .verdict-card ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .verdict-card li {
+      padding: 0.35rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .verdict-card li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .stat-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .stat-card .sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .value-radar { color: var(--accent); }
+    .value-apple { color: var(--red); }
+    .value-tie { color: var(--amber); }
+
+    .sources {
+      margin-top: 3rem;
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .sources h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .sources a {
+      display: block;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 0.25rem 0;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+
+    .sources a:hover { opacity: 1; text-decoration: underline; }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MR60BHA2 vs Apple Watch</h1>
+      <p>Vital Signs Measurement Comparison &mdash; Heart Rate, Breathing Rate &amp; Sleep Tracking</p>
+    </header>
+
+    <!-- Quick Stats -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="label">MR60BHA2 HR Accuracy</div>
+        <div class="value value-radar">~85%</div>
+        <div class="sub">Detection rate (Seeed claimed)</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Apple Watch HR Accuracy</div>
+        <div class="value value-apple">95&ndash;98%</div>
+        <div class="sub">Within 5 BPM at rest</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">MR60BHA2 BR Accuracy</div>
+        <div class="value value-radar">~90%</div>
+        <div class="sub">Detection rate (Seeed claimed)</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Apple Watch BR Accuracy</div>
+        <div class="value value-apple">87&ndash;93%</div>
+        <div class="sub">RMSE 1.22&ndash;1.62 BPM</div>
+      </div>
+    </div>
+
+    <!-- Heart Rate Comparison -->
+    <div class="section">
+      <h2 class="section-title">Heart Rate Comparison</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="col-radar">MR60BHA2 (60GHz Radar)</th>
+            <th class="col-apple">Apple Watch (PPG Optical)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Technology</td>
+            <td>FMCW radar, chest micro-motion detection</td>
+            <td>Photoplethysmography (green/IR LED on wrist)</td>
+          </tr>
+          <tr>
+            <td>Contact</td>
+            <td>Contactless (up to 1.5m)</td>
+            <td>Skin contact required (wrist-worn)</td>
+          </tr>
+          <tr>
+            <td>Claimed Accuracy</td>
+            <td>85% detection rate</td>
+            <td>~95&ndash;98% within 5 BPM (resting)</td>
+          </tr>
+          <tr>
+            <td>Resting HR Error</td>
+            <td>~0.33 correlation vs Polar H10; 1&ndash;2% vs Garmin in one review</td>
+            <td>Mean bias &minus;0.27 BPM (meta-analysis), MAPE 1.69&ndash;7.20%</td>
+          </tr>
+          <tr>
+            <td>During Movement</td>
+            <td>Degrades significantly &mdash; subject must be still</td>
+            <td>~87% within 5 BPM, ~95% within 10 BPM</td>
+          </tr>
+          <tr>
+            <td>Continuous Monitoring</td>
+            <td>Yes, 24/7, no charging needed on subject</td>
+            <td>Yes, but requires ~daily charging</td>
+          </tr>
+          <tr>
+            <td>HRV Support</td>
+            <td>Only raw phase data (no native HRV)</td>
+            <td>Native HRV (SDNN) with clinical validation</td>
+          </tr>
+          <tr>
+            <td>Clinical Validation</td>
+            <td>No medical certification; consumer-grade only</td>
+            <td>FDA-cleared ECG (Series 4+); HR is "wellness" tier</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Breathing Rate Comparison -->
+    <div class="section">
+      <h2 class="section-title">Respiratory / Breathing Rate Comparison</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="col-radar">MR60BHA2 (60GHz Radar)</th>
+            <th class="col-apple">Apple Watch (Accelerometer)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Technology</td>
+            <td>Radar echo from chest wall movement</td>
+            <td>Accelerometer at 50Hz detecting micro-body movement</td>
+          </tr>
+          <tr>
+            <td>Claimed Accuracy</td>
+            <td>90% detection rate</td>
+            <td>RMSE 1.22 BPM (AHI&lt;30), 86&ndash;92% accuracy</td>
+          </tr>
+          <tr>
+            <td>Measurement Context</td>
+            <td>Anytime (awake or asleep, seated or lying)</td>
+            <td>Sleep only (requires Sleep Focus mode active)</td>
+          </tr>
+          <tr>
+            <td>Real-time</td>
+            <td>Yes, continuous streaming</td>
+            <td>No &mdash; sampled 5&ndash;20 min/night, post-processed</td>
+          </tr>
+          <tr>
+            <td>Range</td>
+            <td>Works up to 1.5m away</td>
+            <td>Must be worn on wrist</td>
+          </tr>
+          <tr>
+            <td>Error Margin</td>
+            <td>~1&ndash;2 BPM (60GHz FMCW research)</td>
+            <td>RMSE 1.22&ndash;1.62 BPM vs clinical reference</td>
+          </tr>
+          <tr>
+            <td>Sleep Apnea Detection</td>
+            <td>Possible via breath-hold pattern analysis</td>
+            <td>FDA-authorized sleep apnea notifications (watchOS 11)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Sleep Tracking Comparison -->
+    <div class="section">
+      <h2 class="section-title">Sleep Tracking Comparison</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="col-radar">MR60BHA2</th>
+            <th class="col-apple">Apple Watch</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sleep Stage Detection</td>
+            <td>Not native &mdash; must derive algorithmically from HR/BR patterns</td>
+            <td>Native (Wake / REM / Light / Deep) via accelerometer + HR</td>
+          </tr>
+          <tr>
+            <td>Stage Accuracy vs PSG</td>
+            <td>N/A (no built-in staging)</td>
+            <td>Cohen's Kappa 0.53 (fair-moderate); Deep sleep 50.5% sensitivity</td>
+          </tr>
+          <tr>
+            <td>Sleep/Wake Detection</td>
+            <td>Presence-based detection (reliable)</td>
+            <td>&gt;95% sensitivity</td>
+          </tr>
+          <tr>
+            <td>Compliance</td>
+            <td>Zero &mdash; user doesn't wear anything</td>
+            <td>Must wear watch to bed and charge it</td>
+          </tr>
+          <tr>
+            <td>Multi-night Consistency</td>
+            <td>Excellent &mdash; always on, no battery concern</td>
+            <td>Can miss nights due to charging or forgotten wear</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Summary Scorecard -->
+    <div class="section">
+      <h2 class="section-title">Summary Scorecard</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="col-radar">MR60BHA2</th>
+            <th class="col-apple">Apple Watch</th>
+            <th class="col-winner">Winner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Heart Rate Accuracy</td>
+            <td>Fair (~85%)</td>
+            <td>Excellent (~95&ndash;98%)</td>
+            <td><span class="badge badge-apple">Apple Watch</span></td>
+          </tr>
+          <tr>
+            <td>Breathing Rate Accuracy</td>
+            <td>Good (~90%)</td>
+            <td>Good (~87&ndash;93%)</td>
+            <td><span class="badge badge-tie">Tie</span></td>
+          </tr>
+          <tr>
+            <td>Real-time Streaming</td>
+            <td>Yes</td>
+            <td>No (batched)</td>
+            <td><span class="badge badge-radar">MR60BHA2</span></td>
+          </tr>
+          <tr>
+            <td>Contactless Operation</td>
+            <td>Yes (1.5m)</td>
+            <td>No (wrist-worn)</td>
+            <td><span class="badge badge-radar">MR60BHA2</span></td>
+          </tr>
+          <tr>
+            <td>Sleep Stage Classification</td>
+            <td>Manual / algorithmic</td>
+            <td>Native</td>
+            <td><span class="badge badge-apple">Apple Watch</span></td>
+          </tr>
+          <tr>
+            <td>User Compliance</td>
+            <td>Zero burden</td>
+            <td>Must wear &amp; charge</td>
+            <td><span class="badge badge-radar">MR60BHA2</span></td>
+          </tr>
+          <tr>
+            <td>MQTT / IoT Integration</td>
+            <td>Native (ESP32C6)</td>
+            <td>Requires HealthKit + bridge</td>
+            <td><span class="badge badge-radar">MR60BHA2</span></td>
+          </tr>
+          <tr>
+            <td>Clinical Credibility</td>
+            <td>None</td>
+            <td>FDA-cleared ECG</td>
+            <td><span class="badge badge-apple">Apple Watch</span></td>
+          </tr>
+          <tr>
+            <td>Multi-user</td>
+            <td>Up to 3 targets (beta)</td>
+            <td>Single user only</td>
+            <td><span class="badge badge-radar">MR60BHA2</span></td>
+          </tr>
+          <tr>
+            <td>Cost</td>
+            <td>~$20&ndash;25</td>
+            <td>$249&ndash;799</td>
+            <td><span class="badge badge-radar">MR60BHA2</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict-card">
+      <h3>Verdict &mdash; MR60BHA2 is the better choice for passive sleep monitoring + MQTT + dashboard</h3>
+      <ul>
+        <li><strong>Zero compliance</strong> &mdash; the user just sleeps, no wearable needed</li>
+        <li><strong>Real-time continuous data</strong> streaming directly to your MQTT pipeline</li>
+        <li><strong>Native ESP32 WiFi</strong> &mdash; purpose-built for IoT integration</li>
+        <li><strong>Cost</strong> &mdash; fraction of Apple Watch price per monitored bed</li>
+        <li><strong>Breathing accuracy</strong> is on par with Apple Watch</li>
+        <li><strong>Trade-off:</strong> Lower heart rate precision, offset with software filtering (moving average, EMA, outlier rejection)</li>
+      </ul>
+    </div>
+
+    <!-- Sources -->
+    <div class="sources">
+      <h3>Sources</h3>
+      <a href="https://www.nature.com/articles/s41746-025-02238-1" target="_blank">Apple Watch Accuracy: Systematic Review &amp; Meta-Analysis &mdash; Nature Digital Medicine, 2025</a>
+      <a href="https://www.empirical.health/blog/apple-watch-heart-rate-monitor-accuracy/" target="_blank">Apple Watch Heart Rate Monitor Accuracy &mdash; Empirical Health</a>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6226089/" target="_blank">Validity and Reliability of Apple Watch for HR During Exercise &mdash; PMC</a>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10536355/" target="_blank">Validating Smartwatch for Nocturnal Respiratory Rate &mdash; PMC</a>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10654909/" target="_blank">Accuracy of 11 Wearable Sleep Trackers vs PSG &mdash; PMC</a>
+      <a href="https://forum.seeedstudio.com/t/benchmark-results-for-mr60bha2-with-esp32c6-vs-polar-h10-heartbeat-accuracy-concerns/292559" target="_blank">MR60BHA2 vs Polar H10 Benchmark &mdash; Seeed Studio Forum</a>
+      <a href="https://smarthomescene.com/reviews/seeed-studio-60ghz-mmwave-sensors-review/" target="_blank">Seeed Studio 60GHz mmWave Sensors Review &mdash; SmartHomeScene</a>
+      <a href="https://www.nature.com/articles/s41598-025-86438-5" target="_blank">FMCW-based Contactless Heart Rate Monitoring &mdash; Nature Scientific Reports</a>
+      <a href="https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit/" target="_blank">MR60BHA2 Getting Started Guide &mdash; Seeed Studio Wiki</a>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8983874/" target="_blank">Accuracy of HR and RR Using Wearable Devices &mdash; PMC</a>
+    </div>
+
+    <footer>
+      HRBR V1.0 &mdash; MR60BHA2 Radar Sleep Monitor Research &mdash; Generated February 2026
+    </footer>
+  </div>
+</body>
+</html>

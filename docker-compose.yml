@@ -1,0 +1,47 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hrbr
+      POSTGRES_USER: hrbr
+      POSTGRES_PASSWORD: hrbr_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hrbr -d hrbr"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  sleep-service:
+    build:
+      context: ./sleep_service
+      dockerfile: ../docker/sleep-service/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: "1883"
+      DATABASE_URL: "postgresql://hrbr:hrbr_dev@postgres:5432/hrbr"
+      PORT: "8081"
+      DEVICE_BOARD_ID: "KC2507V005"
+    depends_on:
+      mosquitto:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    command: ["python3", "sleep_service.py", "--api"]
+    restart: on-failure
+
+volumes:
+  pgdata:

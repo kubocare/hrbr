@@ -1,0 +1,6 @@
+▸ HiveMQ Cluster URL (without wss:// prefix): a72b76649f1e4fd9b6309654288a8e5e.s1.eu.hivemq.cloud
+▸ Backend MQTT username [hrbr-service]: hrbr-service
+▸ Backend MQTT password: HrbrService2026!
+▸ Dashboard MQTT username [hrbr-dashboard]: hrbr-dashboard
+▸ Dashboard MQTT password: HrbrDash2026!
+

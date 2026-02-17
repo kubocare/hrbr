@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signal Filtering for Embedded Biomedical Sensors — HRBR V1.0</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 15mm 18mm 15mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.55;
+      color: #1a1a2e;
+      background: #fff;
+      padding: 0 10px;
+    }
+
+    /* ---- Header / Title Page ---- */
+    .title-block {
+      text-align: center;
+      padding: 40px 20px 30px;
+      border-bottom: 3px solid #0f3460;
+      margin-bottom: 30px;
+    }
+    .title-block h1 {
+      font-size: 22pt;
+      color: #0f3460;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .title-block .subtitle {
+      font-size: 13pt;
+      color: #16213e;
+      font-weight: 400;
+    }
+    .title-block .meta {
+      margin-top: 14px;
+      font-size: 9.5pt;
+      color: #555;
+    }
+    .title-block .meta span { margin: 0 12px; }
+
+    /* ---- Section Headings ---- */
+    h2 {
+      font-size: 15pt;
+      color: #0f3460;
+      border-left: 4px solid #e94560;
+      padding-left: 12px;
+      margin: 28px 0 12px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12pt;
+      color: #16213e;
+      margin: 18px 0 8px;
+      page-break-after: avoid;
+    }
+    h4 {
+      font-size: 11pt;
+      color: #0f3460;
+      margin: 14px 0 6px;
+    }
+
+    /* ---- Body Text ---- */
+    p { margin: 6px 0 10px; text-align: justify; }
+    ul, ol { margin: 6px 0 10px 22px; }
+    li { margin-bottom: 4px; }
+    strong { color: #16213e; }
+
+    /* ---- Code / Formula ---- */
+    code {
+      font-family: 'Consolas', 'Fira Code', monospace;
+      background: #f0f0f5;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 10pt;
+    }
+    pre {
+      background: #f4f4f8;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 12px 16px;
+      font-size: 10pt;
+      overflow-x: auto;
+      margin: 8px 0 14px;
+      line-height: 1.5;
+      page-break-inside: avoid;
+    }
+    .formula {
+      background: #eef2ff;
+      border: 1px solid #c5cfe8;
+      border-radius: 6px;
+      padding: 14px 20px;
+      margin: 10px 0 16px;
+      text-align: center;
+      font-size: 12pt;
+      font-style: italic;
+      page-break-inside: avoid;
+    }
+    .formula .label {
+      display: block;
+      font-size: 9pt;
+      font-style: normal;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    /* ---- Tables ---- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    th {
+      background: #0f3460;
+      color: #fff;
+      font-weight: 600;
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    tr:nth-child(even) { background: #f8f9fc; }
+    tr:hover { background: #eef0f7; }
+
+    /* Scoring table specifics */
+    .score-table th { text-align: center; }
+    .score-table td:not(:first-child) { text-align: center; }
+    .score-table .winner { background: #d4edda !important; font-weight: 700; }
+    .score-table .total-row { background: #eef2ff !important; font-weight: 700; }
+    .score-table .total-row.winner { background: #b8e6c8 !important; }
+
+    /* ---- Info Boxes ---- */
+    .info-box {
+      background: #e8f4fd;
+      border-left: 4px solid #2196F3;
+      padding: 12px 16px;
+      margin: 12px 0 16px;
+      border-radius: 0 5px 5px 0;
+      page-break-inside: avoid;
+    }
+    .info-box.success {
+      background: #e8f8e8;
+      border-left-color: #4CAF50;
+    }
+    .info-box.warning {
+      background: #fff8e1;
+      border-left-color: #FF9800;
+    }
+    .info-box .box-title {
+      font-weight: 700;
+      font-size: 10pt;
+      margin-bottom: 4px;
+      color: #0f3460;
+    }
+
+    /* ---- Diagram / Flow ---- */
+    .pipeline-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 16px 0 20px;
+      page-break-inside: avoid;
+    }
+    .pipeline-step {
+      background: #0f3460;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 10pt;
+      font-weight: 600;
+      text-align: center;
+      min-width: 120px;
+    }
+    .pipeline-step.highlight { background: #e94560; }
+    .pipeline-arrow {
+      font-size: 18pt;
+      color: #0f3460;
+      margin: 0 8px;
+      font-weight: 700;
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      margin-top: 40px;
+      padding-top: 12px;
+      border-top: 2px solid #0f3460;
+      text-align: center;
+      font-size: 8.5pt;
+      color: #888;
+    }
+
+    /* Print tweaks */
+    @media print {
+      body { padding: 0; }
+      .title-block { padding-top: 20px; }
+      h2 { page-break-after: avoid; }
+      table, pre, .info-box, .pipeline-flow { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- TITLE BLOCK -->
+<!-- ============================================================ -->
+<div class="title-block">
+  <h1>Signal Filtering for Embedded Biomedical Sensors</h1>
+  <div class="subtitle">EMA Implementation &amp; Filter Comparison — HRBR V1.0 Project</div>
+  <div class="meta">
+    <span><strong>Device:</strong> MR60BHA2 60 GHz mmWave + XIAO ESP32C6</span><br>
+    <span><strong>Firmware:</strong> V4.0</span>
+    <span><strong>Date:</strong> February 2026</span>
+    <span><strong>Author:</strong> KuboCare Labs</span>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 1. WHY FILTER? -->
+<!-- ============================================================ -->
+<h2>1. Why Filter Sensor Data?</h2>
+<p>
+  The MR60BHA2 60 GHz millimeter-wave radar estimates heart rate (HR) and breathing rate (BR) by detecting
+  micro-movements of the chest wall. Because the signal is derived from sub-millimeter displacement measured
+  through clothing and bedding, the raw output is inherently noisy. Common sources of noise include:
+</p>
+<ul>
+  <li><strong>Body movement artifacts</strong> — turning, shifting, or limb motion during sleep</li>
+  <li><strong>Multi-path reflections</strong> — radar waves bouncing off nearby objects (bed frame, wall)</li>
+  <li><strong>Sensor warm-up transients</strong> — the first 30–60 seconds after detection often produce wildly inaccurate values</li>
+  <li><strong>Harmonic confusion</strong> — the sensor occasionally locks onto BR harmonics and reports them as HR (e.g., 36 bpm instead of 72 bpm)</li>
+  <li><strong>Quantization noise</strong> — internal DSP rounding in the radar module</li>
+</ul>
+<p>
+  Without filtering, the dashboard would display jittery, unreliable numbers. The goal of the filtering pipeline
+  is to present <strong>stable, clinically plausible values</strong> while still tracking genuine physiological changes
+  within a few seconds.
+</p>
+
+<!-- ============================================================ -->
+<!-- 2. FILTERING BASICS -->
+<!-- ============================================================ -->
+<h2>2. Filtering Methods — Fundamentals</h2>
+
+<!-- 2.1 SMA -->
+<h3>2.1 Simple Moving Average (SMA)</h3>
+<p>
+  The SMA computes the arithmetic mean of the last <em>N</em> samples. It is the simplest smoothing filter
+  and treats all samples in the window equally.
+</p>
+<div class="formula">
+  <span class="label">Simple Moving Average</span>
+  SMA<sub>n</sub> = (x<sub>n</sub> + x<sub>n-1</sub> + ... + x<sub>n-N+1</sub>) / N
+</div>
+<table>
+  <tr><th>Pros</th><th>Cons</th></tr>
+  <tr>
+    <td>Easy to understand and implement</td>
+    <td>Requires storing the last N samples in a buffer (RAM cost)</td>
+  </tr>
+  <tr>
+    <td>Good at suppressing random noise</td>
+    <td>Introduces a fixed lag of N/2 samples</td>
+  </tr>
+  <tr>
+    <td>Equal weight means no tuning beyond window size</td>
+    <td>Step changes take N samples to fully propagate</td>
+  </tr>
+</table>
+
+<!-- 2.2 WMA -->
+<h3>2.2 Weighted Moving Average (WMA)</h3>
+<p>
+  WMA assigns linearly decreasing weights to older samples, giving more importance to recent data
+  while still considering the history.
+</p>
+<div class="formula">
+  <span class="label">Weighted Moving Average</span>
+  WMA<sub>n</sub> = (N&middot;x<sub>n</sub> + (N-1)&middot;x<sub>n-1</sub> + ... + 1&middot;x<sub>n-N+1</sub>) / (N(N+1)/2)
+</div>
+<table>
+  <tr><th>Pros</th><th>Cons</th></tr>
+  <tr>
+    <td>More responsive than SMA to recent changes</td>
+    <td>Still requires a buffer of N samples</td>
+  </tr>
+  <tr>
+    <td>Reduced lag compared to SMA</td>
+    <td>Weight computation slightly more complex</td>
+  </tr>
+</table>
+
+<!-- 2.3 EMA -->
+<h3>2.3 Exponential Moving Average (EMA)</h3>
+<p>
+  EMA applies exponentially decreasing weights to all past samples via a single recursive formula.
+  It is the filter chosen for the HRBR project.
+</p>
+<div class="formula">
+  <span class="label">Exponential Moving Average</span>
+  EMA<sub>n</sub> = &alpha; &middot; x<sub>n</sub> + (1 &minus; &alpha;) &middot; EMA<sub>n-1</sub>
+</div>
+<p>
+  The smoothing factor <strong>&alpha;</strong> (0 &lt; &alpha; &le; 1) controls the trade-off:
+</p>
+<ul>
+  <li><strong>&alpha; &rarr; 1:</strong> Almost no smoothing — output tracks raw input closely</li>
+  <li><strong>&alpha; &rarr; 0:</strong> Heavy smoothing — very slow to react to changes</li>
+  <li><strong>&alpha; = 0.2 (our choice):</strong> 20% new sample, 80% history — effective window of ~5 samples</li>
+</ul>
+<table>
+  <tr><th>Pros</th><th>Cons</th></tr>
+  <tr>
+    <td><strong>No buffer needed</strong> — only one float per signal (critical for ESP32)</td>
+    <td>Cannot perfectly eliminate periodic noise at a specific frequency</td>
+  </tr>
+  <tr>
+    <td>Computationally trivial — one multiply-add per sample</td>
+    <td>Single parameter (&alpha;) is both a strength and a limitation</td>
+  </tr>
+  <tr>
+    <td>Infinite impulse response — all history contributes</td>
+    <td>Initial value (seed) affects output for several cycles</td>
+  </tr>
+  <tr>
+    <td>Smooth output without step artifacts</td>
+    <td>Does not reject outliers on its own (needs a pre-filter stage)</td>
+  </tr>
+</table>
+<div class="info-box">
+  <div class="box-title">Effective Window Size</div>
+  The "equivalent SMA window" for an EMA is approximately <strong>2/&alpha; &minus; 1</strong>.
+  For &alpha; = 0.2, this is 2/0.2 &minus; 1 = <strong>9 samples</strong>.
+  This means the EMA with &alpha;=0.2 behaves similarly to a 9-point SMA in terms of smoothing strength,
+  but without needing to store 9 values.
+</div>
+
+<!-- 2.4 Median -->
+<h3>2.4 Median Filter</h3>
+<p>
+  The median filter sorts the last N samples and outputs the middle value. It is a non-linear filter
+  and excels at removing impulse noise (single-sample spikes).
+</p>
+<div class="formula">
+  <span class="label">Median Filter</span>
+  y<sub>n</sub> = median(x<sub>n</sub>, x<sub>n-1</sub>, ..., x<sub>n-N+1</sub>)
+</div>
+<table>
+  <tr><th>Pros</th><th>Cons</th></tr>
+  <tr>
+    <td>Excellent at rejecting impulse noise and outliers</td>
+    <td>Requires storing and sorting N samples (O(N log N) per sample)</td>
+  </tr>
+  <tr>
+    <td>Preserves edges / step changes (no blurring)</td>
+    <td>Can produce stepped, non-smooth output</td>
+  </tr>
+  <tr>
+    <td>No parameter tuning beyond window size</td>
+    <td>Higher RAM and CPU cost than EMA or SMA</td>
+  </tr>
+</table>
+
+<!-- 2.5 Kalman -->
+<h3>2.5 Kalman Filter</h3>
+<p>
+  The Kalman filter is the statistically optimal linear filter for systems that can be modeled as a
+  state-space equation with Gaussian noise. It maintains an estimate of both the <em>value</em> and its
+  <em>uncertainty</em>, updating both with each new measurement.
+</p>
+<div class="formula">
+  <span class="label">Kalman Update (simplified 1D)</span>
+  K = P<sub>pred</sub> / (P<sub>pred</sub> + R) &nbsp;&nbsp;&nbsp;
+  x&#770; = x&#770;<sub>pred</sub> + K &middot; (z &minus; x&#770;<sub>pred</sub>) &nbsp;&nbsp;&nbsp;
+  P = (1 &minus; K) &middot; P<sub>pred</sub>
+</div>
+<p>Where <em>K</em> = Kalman gain, <em>P</em> = estimate uncertainty, <em>R</em> = measurement noise variance, <em>z</em> = new measurement.</p>
+<table>
+  <tr><th>Pros</th><th>Cons</th></tr>
+  <tr>
+    <td>Statistically optimal for linear Gaussian systems</td>
+    <td>Requires tuning Q (process noise) and R (measurement noise)</td>
+  </tr>
+  <tr>
+    <td>Adapts its gain automatically based on certainty</td>
+    <td>More complex to implement and debug</td>
+  </tr>
+  <tr>
+    <td>Can model system dynamics (e.g., HR doesn't jump instantly)</td>
+    <td>Assumptions (linearity, Gaussianity) may not hold for radar data</td>
+  </tr>
+</table>
+
+<!-- 2.6 Butterworth / IIR -->
+<h3>2.6 Butterworth Low-Pass (IIR) Filter</h3>
+<p>
+  A Butterworth filter is a frequency-domain IIR (Infinite Impulse Response) filter designed for a maximally
+  flat passband. The digital version uses a difference equation with fixed coefficients computed from the
+  desired cutoff frequency and sampling rate.
+</p>
+<div class="formula">
+  <span class="label">2nd-Order IIR Difference Equation</span>
+  y[n] = b<sub>0</sub>x[n] + b<sub>1</sub>x[n-1] + b<sub>2</sub>x[n-2] &minus; a<sub>1</sub>y[n-1] &minus; a<sub>2</sub>y[n-2]
+</div>
+<table>
+  <tr><th>Pros</th><th>Cons</th></tr>
+  <tr>
+    <td>Precise frequency control — sharp cutoff possible with higher order</td>
+    <td>Requires known, fixed sampling rate (radar data rate varies)</td>
+  </tr>
+  <tr>
+    <td>Flat passband — no distortion of desired signal</td>
+    <td>Coefficient computation requires floating-point math at design time</td>
+  </tr>
+  <tr>
+    <td>Efficient IIR implementation (few multiply-adds)</td>
+    <td>Higher-order filters can become numerically unstable on fixed-point MCUs</td>
+  </tr>
+</table>
+
+<!-- ============================================================ -->
+<!-- 3. COMPARISON MATRIX -->
+<!-- ============================================================ -->
+<h2>3. Filter Comparison Matrix</h2>
+<p>
+  The following matrix evaluates each filter against criteria important for the HRBR project:
+  an embedded ESP32C6 microcontroller processing 60 GHz mmWave radar vitals in real-time.
+  Each criterion is scored 1–5 (5 = best) and weighted by importance to this specific application.
+</p>
+
+<div class="info-box warning">
+  <div class="box-title">Scoring Context</div>
+  Scores reflect suitability for <strong>this project's constraints</strong>: single-core ESP32C6 at 160 MHz,
+  limited RAM, variable sensor data rate (~1 Hz HR, ~10 Hz BR), and the need for stable dashboard output
+  rather than clinical-grade signal reconstruction.
+</div>
+
+<table class="score-table">
+  <tr>
+    <th>Criterion</th>
+    <th>Weight</th>
+    <th>SMA</th>
+    <th>WMA</th>
+    <th>EMA</th>
+    <th>Median</th>
+    <th>Kalman</th>
+    <th>Butterworth</th>
+  </tr>
+  <tr>
+    <td><strong>RAM Efficiency</strong><br><small>Less memory = better for ESP32</small></td>
+    <td><strong>20%</strong></td>
+    <td>3</td>
+    <td>3</td>
+    <td class="winner">5</td>
+    <td>2</td>
+    <td>4</td>
+    <td>4</td>
+  </tr>
+  <tr>
+    <td><strong>CPU Efficiency</strong><br><small>Fewer operations per sample</small></td>
+    <td><strong>15%</strong></td>
+    <td>4</td>
+    <td>3</td>
+    <td class="winner">5</td>
+    <td>2</td>
+    <td>3</td>
+    <td>4</td>
+  </tr>
+  <tr>
+    <td><strong>Implementation Simplicity</strong><br><small>Ease of coding and debugging</small></td>
+    <td><strong>15%</strong></td>
+    <td>5</td>
+    <td>4</td>
+    <td class="winner">5</td>
+    <td>4</td>
+    <td>2</td>
+    <td>2</td>
+  </tr>
+  <tr>
+    <td><strong>Noise Suppression</strong><br><small>Ability to smooth random noise</small></td>
+    <td><strong>20%</strong></td>
+    <td>3</td>
+    <td>3</td>
+    <td>4</td>
+    <td>3</td>
+    <td class="winner">5</td>
+    <td class="winner">5</td>
+  </tr>
+  <tr>
+    <td><strong>Outlier Rejection</strong><br><small>Handling wild spikes / glitches</small></td>
+    <td><strong>15%</strong></td>
+    <td>2</td>
+    <td>2</td>
+    <td>2</td>
+    <td class="winner">5</td>
+    <td>3</td>
+    <td>2</td>
+  </tr>
+  <tr>
+    <td><strong>Responsiveness / Low Lag</strong><br><small>Tracks real changes quickly</small></td>
+    <td><strong>10%</strong></td>
+    <td>2</td>
+    <td>3</td>
+    <td>4</td>
+    <td>3</td>
+    <td class="winner">5</td>
+    <td>3</td>
+  </tr>
+  <tr>
+    <td><strong>Variable Sample Rate Tolerance</strong><br><small>Works when data arrives irregularly</small></td>
+    <td><strong>5%</strong></td>
+    <td>4</td>
+    <td>4</td>
+    <td class="winner">5</td>
+    <td>4</td>
+    <td>3</td>
+    <td>1</td>
+  </tr>
+</table>
+
+<h3>3.1 Weighted Scores</h3>
+<table class="score-table">
+  <tr>
+    <th>Criterion</th>
+    <th>Weight</th>
+    <th>SMA</th>
+    <th>WMA</th>
+    <th>EMA</th>
+    <th>Median</th>
+    <th>Kalman</th>
+    <th>Butterworth</th>
+  </tr>
+  <tr>
+    <td>RAM Efficiency</td>
+    <td>0.20</td>
+    <td>0.60</td>
+    <td>0.60</td>
+    <td class="winner">1.00</td>
+    <td>0.40</td>
+    <td>0.80</td>
+    <td>0.80</td>
+  </tr>
+  <tr>
+    <td>CPU Efficiency</td>
+    <td>0.15</td>
+    <td>0.60</td>
+    <td>0.45</td>
+    <td class="winner">0.75</td>
+    <td>0.30</td>
+    <td>0.45</td>
+    <td>0.60</td>
+  </tr>
+  <tr>
+    <td>Implementation Simplicity</td>
+    <td>0.15</td>
+    <td>0.75</td>
+    <td>0.60</td>
+    <td class="winner">0.75</td>
+    <td>0.60</td>
+    <td>0.30</td>
+    <td>0.30</td>
+  </tr>
+  <tr>
+    <td>Noise Suppression</td>
+    <td>0.20</td>
+    <td>0.60</td>
+    <td>0.60</td>
+    <td>0.80</td>
+    <td>0.60</td>
+    <td class="winner">1.00</td>
+    <td class="winner">1.00</td>
+  </tr>
+  <tr>
+    <td>Outlier Rejection</td>
+    <td>0.15</td>
+    <td>0.30</td>
+    <td>0.30</td>
+    <td>0.30</td>
+    <td class="winner">0.75</td>
+    <td>0.45</td>
+    <td>0.30</td>
+  </tr>
+  <tr>
+    <td>Responsiveness</td>
+    <td>0.10</td>
+    <td>0.20</td>
+    <td>0.30</td>
+    <td>0.40</td>
+    <td>0.30</td>
+    <td class="winner">0.50</td>
+    <td>0.30</td>
+  </tr>
+  <tr>
+    <td>Variable Rate Tolerance</td>
+    <td>0.05</td>
+    <td>0.20</td>
+    <td>0.20</td>
+    <td class="winner">0.25</td>
+    <td>0.20</td>
+    <td>0.15</td>
+    <td>0.05</td>
+  </tr>
+  <tr class="total-row">
+    <td><strong>TOTAL SCORE</strong></td>
+    <td><strong>1.00</strong></td>
+    <td><strong>3.25</strong></td>
+    <td><strong>3.05</strong></td>
+    <td class="winner"><strong>4.25</strong></td>
+    <td><strong>3.15</strong></td>
+    <td><strong>3.65</strong></td>
+    <td><strong>3.35</strong></td>
+  </tr>
+</table>
+
+<div class="info-box success">
+  <div class="box-title">Result: EMA Wins for This Application</div>
+  EMA scores <strong>4.25 / 5.00</strong> — the highest among all candidates.
+  Its combination of zero-buffer memory footprint, trivial computation, ease of implementation,
+  and tolerance for variable sample rates makes it the best fit for a resource-constrained ESP32
+  processing radar vitals. Its weakness in outlier rejection is mitigated by the separate
+  bounds-checking pre-filter stage in the firmware.
+</div>
+
+<!-- ============================================================ -->
+<!-- 4. OUR IMPLEMENTATION -->
+<!-- ============================================================ -->
+<h2>4. HRBR V4.0 — EMA Implementation Details</h2>
+
+<h3>4.1 Two-Stage Filtering Pipeline</h3>
+<p>
+  The firmware uses a two-stage approach: <strong>outlier rejection</strong> followed by <strong>EMA smoothing</strong>.
+  This compensates for EMA's inherent weakness against spike outliers.
+</p>
+<div class="pipeline-flow">
+  <div class="pipeline-step">Raw Sensor<br>Reading</div>
+  <div class="pipeline-arrow">&rarr;</div>
+  <div class="pipeline-step highlight">Stage 1<br>Bounds Check</div>
+  <div class="pipeline-arrow">&rarr;</div>
+  <div class="pipeline-step highlight">Stage 2<br>EMA Smooth</div>
+  <div class="pipeline-arrow">&rarr;</div>
+  <div class="pipeline-step">Published<br>Value</div>
+</div>
+
+<h3>4.2 Stage 1 — Outlier Rejection (Bounds Check)</h3>
+<p>
+  Before any value enters the EMA, it must fall within physiologically plausible bounds.
+  Values outside these ranges are discarded entirely — they never affect the smoothed output.
+</p>
+<table>
+  <tr><th>Signal</th><th>Minimum</th><th>Maximum</th><th>Rationale</th></tr>
+  <tr>
+    <td>Heart Rate (HR)</td>
+    <td>40 bpm</td>
+    <td>200 bpm</td>
+    <td>Covers deep sleep bradycardia to exercise tachycardia</td>
+  </tr>
+  <tr>
+    <td>Breathing Rate (BR)</td>
+    <td>5 brpm</td>
+    <td>40 brpm</td>
+    <td>Covers slow sleep breathing to rapid/stressed breathing</td>
+  </tr>
+  <tr>
+    <td>Distance</td>
+    <td>0 m</td>
+    <td>1.5 m</td>
+    <td>Vitals only reliable within 1.5 m of the sensor</td>
+  </tr>
+</table>
+<pre>// Firmware code — Stage 1
+if (cached_hr >= HR_MIN && cached_hr <= HR_MAX) {
+    // proceed to EMA
+} else {
+    has_hr = false;  // Reject outlier — skip this reading entirely
+}</pre>
+
+<h3>4.3 Stage 2 — EMA Smoothing</h3>
+<pre>// Firmware code — Stage 2
+if (!ema_initialized) {
+    ema_hr = cached_hr;          // Seed: first valid reading
+} else {
+    ema_hr = EMA_ALPHA * cached_hr + (1.0f - EMA_ALPHA) * ema_hr;
+}</pre>
+
+<h4>Configuration Parameters</h4>
+<table>
+  <tr><th>Parameter</th><th>Value</th><th>Effect</th></tr>
+  <tr>
+    <td><code>EMA_ALPHA</code></td>
+    <td>0.2</td>
+    <td>20% new value, 80% history. Equivalent to ~9-sample SMA window.</td>
+  </tr>
+  <tr>
+    <td><code>WARMUP_MS</code></td>
+    <td>60,000 ms</td>
+    <td>Suppress publishing for 60s after presence detected — lets EMA stabilize.</td>
+  </tr>
+</table>
+
+<h3>4.4 Initialization Logic</h3>
+<p>
+  EMA requires special handling for the first reading because there is no "previous EMA" to blend with.
+  The firmware addresses this with three mechanisms:
+</p>
+<ol>
+  <li><strong>Seeding:</strong> The very first valid reading is used directly as the initial EMA value (no blending).</li>
+  <li><strong>Cross-signal gate:</strong> EMA is only marked as "initialized" once both HR <em>and</em> BR have received
+  at least one valid reading. This uses persistent <code>got_hr</code> / <code>got_br</code> flags because
+  the two signals arrive at different rates (HR ~1/sec, BR ~10/sec) and may not coincide in the same
+  <code>update()</code> cycle.</li>
+  <li><strong>Session reset:</strong> When presence is lost, all EMA state resets (<code>ema_initialized = false</code>,
+  persistent flags cleared). This prevents stale readings from a previous occupant from leaking into a new session.</li>
+</ol>
+
+<h3>4.5 Alpha Value Analysis</h3>
+<p>
+  How does &alpha; = 0.2 affect the signal? The table below shows how quickly a step change propagates
+  through the EMA. If the true HR jumps from 70 to 80 bpm instantly:
+</p>
+<table>
+  <tr><th>Samples After Step</th><th>EMA Output</th><th>% of Step Captured</th></tr>
+  <tr><td>1</td><td>72.0</td><td>20%</td></tr>
+  <tr><td>2</td><td>73.6</td><td>36%</td></tr>
+  <tr><td>3</td><td>74.9</td><td>49%</td></tr>
+  <tr><td>5</td><td>76.7</td><td>67%</td></tr>
+  <tr><td>10</td><td>78.9</td><td>89%</td></tr>
+  <tr><td>15</td><td>79.6</td><td>96%</td></tr>
+</table>
+<p>
+  At ~1 Hz HR updates, it takes roughly <strong>10–15 seconds</strong> to track a 10 bpm change to within 90–96%.
+  This is acceptable for sleep monitoring where physiological HR changes are gradual, not instantaneous.
+</p>
+
+<h3>4.6 Additional Safeguards</h3>
+<table>
+  <tr><th>Safeguard</th><th>Purpose</th></tr>
+  <tr>
+    <td>60-second warmup period</td>
+    <td>Radar produces unreliable values during initial lock-on. Warmup suppresses publishing until EMA has had time to converge on stable readings.</td>
+  </tr>
+  <tr>
+    <td>1.5 m distance gate</td>
+    <td>Vitals accuracy degrades with distance. Only publish HR/BR when subject is within 1.5 m.</td>
+  </tr>
+  <tr>
+    <td>Presence latch with 3s timeout</td>
+    <td>One-shot <code>isHumanDetected()</code> flag doesn't fire every cycle. Latch prevents false "presence lost" during normal sensor gaps.</td>
+  </tr>
+  <tr>
+    <td>Rounding to 1 decimal place</td>
+    <td>Publish <code>round(ema_hr * 10) / 10</code> — avoids false precision in dashboard display.</td>
+  </tr>
+</table>
+
+<!-- ============================================================ -->
+<!-- 5. WHEN TO CONSIDER OTHER FILTERS -->
+<!-- ============================================================ -->
+<h2>5. When to Consider Other Filters</h2>
+<p>
+  While EMA is optimal for the current HRBR prototype, future iterations may benefit from other approaches:
+</p>
+<table>
+  <tr><th>Scenario</th><th>Recommended Filter</th><th>Why</th></tr>
+  <tr>
+    <td>Backend sleep classification (Python)</td>
+    <td>Kalman or Butterworth</td>
+    <td>No RAM/CPU constraint; can leverage numpy/scipy for optimal filtering on stored data</td>
+  </tr>
+  <tr>
+    <td>Frequent impulse spikes from sensor</td>
+    <td>Median + EMA cascade</td>
+    <td>Median removes spikes, EMA smooths the result</td>
+  </tr>
+  <tr>
+    <td>Fixed high-frequency sampling (e.g., raw I/Q)</td>
+    <td>Butterworth band-pass</td>
+    <td>Can isolate HR band (0.8–3.3 Hz) and BR band (0.1–0.7 Hz) precisely</td>
+  </tr>
+  <tr>
+    <td>Multi-sensor fusion (radar + PPG + accelerometer)</td>
+    <td>Kalman</td>
+    <td>Kalman excels at combining multiple noisy measurements with known error models</td>
+  </tr>
+</table>
+
+<!-- ============================================================ -->
+<!-- 6. KEY TAKEAWAYS -->
+<!-- ============================================================ -->
+<h2>6. Key Takeaways</h2>
+<ol>
+  <li><strong>EMA + bounds checking</strong> gives us a lightweight, effective two-stage filter for real-time vital signs on an embedded MCU.</li>
+  <li><strong>&alpha; = 0.2</strong> provides strong smoothing (equivalent to ~9-sample window) with only one float of state per signal.</li>
+  <li><strong>Outlier rejection is essential</strong> — EMA alone cannot handle wild sensor spikes. The bounds check pre-filter is a critical companion.</li>
+  <li><strong>Session lifecycle management</strong> (warmup, reset on presence loss) prevents stale data from corrupting new measurements.</li>
+  <li><strong>No single filter is universally best</strong> — the choice depends on constraints (RAM, CPU, sample rate regularity) and goals (smoothness vs. responsiveness vs. outlier robustness).</li>
+</ol>
+
+<!-- ============================================================ -->
+<!-- FOOTER -->
+<!-- ============================================================ -->
+<div class="footer">
+  HRBR V1.0 — KuboCare Labs &bull; Signal Filtering Technical Reference &bull; February 2026
+  <br>
+  Generated for internal documentation purposes.
+</div>
+
+</body>
+</html>

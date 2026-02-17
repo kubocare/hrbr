@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+data/hrbr_sleep.db
+build/
+dist/
+.env
+dashboard/config.json
+scripts/.deploy-config
+*.egg-info/
+.DS_Store
+Thumbs.db

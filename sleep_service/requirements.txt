@@ -1,0 +1,6 @@
+paho-mqtt>=2.0
+numpy
+scipy
+fastapi
+uvicorn
+psycopg2-binary

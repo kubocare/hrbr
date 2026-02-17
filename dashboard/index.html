@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>HRBR Sleep Monitor</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ======== Header ======== -->
+  <header class="header">
+    <button class="hamburger" id="hamburger-btn" onclick="toggleMobileNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="header-left">
+      <h1>HRBR Sleep Monitor</h1>
+      <div class="connection-badge" title="MQTT broker connection (localhost:9001)">
+        <div class="connection-dot" id="conn-dot"></div>
+        <span id="conn-label">Broker: Disconnected</span>
+      </div>
+      <div class="connection-badge" id="device-badge" title="Device liveness based on incoming vitals">
+        <div class="connection-dot" id="device-dot"></div>
+        <span id="device-label">Device: Offline</span>
+      </div>
+      <div class="connection-badge" title="Select device to monitor">
+        <select id="device-selector" onchange="onDeviceSelected()">
+          <option value="">-- Select Device --</option>
+        </select>
+      </div>
+      <div class="connection-badge">
+        <span id="data-age">--</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="cmd-btn" id="btn-history" onclick="openSessionBrowser()">History</button>
+      <span>Msgs: <strong id="msg-count">0</strong></span>
+      <span>Last: <strong id="last-msg-time">--</strong></span>
+    </div>
+  </header>
+
+  <!-- ======== Mobile Navigation Drawer ======== -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="#" onclick="scrollToSection('stat-row'); closeMobileNav()">Vitals</a>
+    <a href="#" onclick="scrollToSection('section-hr'); closeMobileNav()">Heart Rate</a>
+    <a href="#" onclick="scrollToSection('section-br'); closeMobileNav()">Breathing</a>
+    <a href="#" onclick="scrollToSection('section-dist-target'); closeMobileNav()">Distance</a>
+    <a href="#" onclick="scrollToSection('section-phase-charts'); closeMobileNav()">Phase</a>
+    <a href="#" onclick="scrollToSection('section-sleep'); closeMobileNav()">Sleep</a>
+    <a href="#" onclick="openSessionBrowser(); closeMobileNav()">History / Playback</a>
+  </nav>
+
+  <!-- ======== Playback Control Bar (hidden by default) ======== -->
+  <div class="playback-bar" id="playback-bar" style="display:none;">
+    <div class="playback-controls">
+      <button class="pb-btn" id="pb-exit" onclick="exitPlaybackMode()" title="Back to Live">&#x25C0; Live</button>
+      <button class="pb-btn" id="pb-play" onclick="playPause()" title="Play / Pause">&#x25B6;</button>
+      <select class="pb-speed" id="pb-speed" onchange="setPlaybackSpeed(+this.value)">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="5">5x</option>
+        <option value="10">10x</option>
+      </select>
+      <span class="pb-time" id="pb-start-time">--:--:--</span>
+      <input type="range" class="pb-scrubber" id="pb-scrubber" min="0" max="0" value="0"
+             oninput="scrubTo(+this.value)">
+      <span class="pb-time" id="pb-end-time">--:--:--</span>
+      <span class="pb-label" id="pb-current-time">--:--:--</span>
+      <span class="pb-status" id="pb-status">Paused</span>
+    </div>
+  </div>
+
+  <main class="main">
+
+    <!-- ======== Stat Cards ======== -->
+    <div class="stat-row" id="stat-row">
+      <div class="stat-card">
+        <span class="label">Heart Rate</span>
+        <span class="value value-hr"><span id="hr-value">--</span> <span class="unit">BPM</span></span>
+        <span class="sub">EMA filtered</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Breathing Rate</span>
+        <span class="value value-br"><span id="br-value">--</span> <span class="unit">RPM</span></span>
+        <span class="sub">EMA filtered</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Distance</span>
+        <span class="value value-dist"><span id="dist-value">--</span> <span class="unit">m</span></span>
+        <span class="sub">To target</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Presence</span>
+        <div class="presence-indicator">
+          <div class="presence-dot" id="presence-dot"></div>
+          <span class="value" style="font-size:1.25rem" id="presence-text">--</span>
+        </div>
+        <span class="sub">Targets: <span id="target-count">0</span></span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Ambient Light</span>
+        <span class="value value-lux"><span id="lux-value">--</span> <span class="unit">lux</span></span>
+        <span class="sub">BH1750 sensor</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Sleep Stage</span>
+        <span class="value" style="font-size:1.25rem"><span id="current-stage">--</span></span>
+        <span class="sub">Confidence: <span id="stage-confidence">--</span> | HR: <span id="stage-hr">--</span> BR: <span id="stage-br">--</span></span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Movement</span>
+        <span class="value"><span id="movement-value">--</span> <span class="unit">rad</span></span>
+        <span class="sub">Phase movement index</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">HRV</span>
+        <span class="value"><span id="hrv-value">--</span> <span class="unit">BPM</span></span>
+        <span class="sub">HR variability (SDNN proxy)</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Breath Amp</span>
+        <span class="value"><span id="breath-amp-value">--</span> <span class="unit">rad</span></span>
+        <span class="sub">Breathing depth</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">Breath Reg</span>
+        <span class="value"><span id="breath-reg-value">--</span></span>
+        <span class="sub">Regularity (0-1)</span>
+      </div>
+    </div>
+
+    <!-- ======== Heart Rate Chart ======== -->
+    <div class="chart-panel section-collapsible" id="section-hr">
+      <div class="section-header" onclick="toggleSection('section-hr')">
+        <span class="chart-title">Heart Rate (BPM) &mdash; Last 30 Minutes</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="chart-container">
+          <canvas id="hr-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Breathing Rate Chart ======== -->
+    <div class="chart-panel section-collapsible" id="section-br">
+      <div class="section-header" onclick="toggleSection('section-br')">
+        <span class="chart-title">Breathing Rate (RPM) &mdash; Last 30 Minutes</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="chart-container">
+          <canvas id="br-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Two-Column: Distance + Target XY ======== -->
+    <div class="section-collapsible" id="section-dist-target">
+      <div class="section-header" onclick="toggleSection('section-dist-target')">
+        <span class="chart-title">Distance &amp; Target Position</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="chart-panel" style="margin-bottom:0">
+            <div class="chart-container tall">
+              <canvas id="dist-chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-panel" style="margin-bottom:0">
+            <div class="chart-container tall">
+              <canvas id="target-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Phase Waveform Charts ======== -->
+    <div class="section-collapsible" id="section-phase-charts">
+      <div class="section-header" onclick="toggleSection('section-phase-charts')">
+        <span class="chart-title">Phase Waveforms (Radians)</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="chart-panel" style="margin-bottom:0">
+            <div class="chart-container tall">
+              <canvas id="breath-phase-chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-panel" style="margin-bottom:0">
+            <div class="chart-container tall">
+              <canvas id="heart-phase-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Phase Data Panel ======== -->
+    <div class="chart-panel section-collapsible" id="section-phase">
+      <div class="section-header" onclick="toggleSection('section-phase')">
+        <span class="chart-title">Phase Data (Radians)</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="phase-grid">
+          <div class="phase-item">
+            <div class="phase-label">Total Phase</div>
+            <div class="phase-value" id="phase-total">--</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-label">Breath Phase</div>
+            <div class="phase-value" id="phase-breath">--</div>
+          </div>
+          <div class="phase-item">
+            <div class="phase-label">Heart Phase</div>
+            <div class="phase-value" id="phase-heart">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Sleep Hypnogram ======== -->
+    <div class="chart-panel section-collapsible" id="section-sleep">
+      <div class="section-header" onclick="toggleSection('section-sleep')">
+        <span class="chart-title">Sleep Hypnogram</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="chart-container">
+          <canvas id="hypnogram-chart"></canvas>
+        </div>
+        <div class="stage-bar">
+          <div class="stage-bar-segment" id="bar-deep"></div>
+          <div class="stage-bar-segment" id="bar-rem"></div>
+          <div class="stage-bar-segment" id="bar-light"></div>
+          <div class="stage-bar-segment" id="bar-awake"></div>
+        </div>
+        <div class="sleep-summary-grid">
+          <div class="sleep-stat">
+            <div class="sleep-stat-label">Total Sleep</div>
+            <div class="sleep-stat-value" id="summary-total-sleep">--</div>
+          </div>
+          <div class="sleep-stat">
+            <div class="sleep-stat-label">Efficiency</div>
+            <div class="sleep-stat-value" id="summary-efficiency">--</div>
+          </div>
+          <div class="sleep-stat">
+            <div class="sleep-stat-label">Deep</div>
+            <div class="sleep-stat-value stage-deep" id="summary-deep">--</div>
+          </div>
+          <div class="sleep-stat">
+            <div class="sleep-stat-label">REM</div>
+            <div class="sleep-stat-value stage-rem" id="summary-rem">--</div>
+          </div>
+          <div class="sleep-stat">
+            <div class="sleep-stat-label">Light</div>
+            <div class="sleep-stat-value stage-light" id="summary-light">--</div>
+          </div>
+          <div class="sleep-stat">
+            <div class="sleep-stat-label">Awake</div>
+            <div class="sleep-stat-value stage-awake" id="summary-awake">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Two-Column: Device Info + Commands ======== -->
+    <div class="section-collapsible" id="section-device-cmd">
+      <div class="section-header" onclick="toggleSection('section-device-cmd')">
+        <span class="chart-title">Device Info &amp; Commands</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="cmd-panel" style="margin-bottom:0">
+            <div class="device-info">
+              <div class="info-item"><span class="info-label">Board ID</span><span class="info-value" id="info-board">--</span></div>
+              <div class="info-item"><span class="info-label">ESP Firmware</span><span class="info-value" id="info-fw">--</span></div>
+              <div class="info-item"><span class="info-label">Radar Firmware</span><span class="info-value" id="info-radar-fw">--</span></div>
+              <div class="info-item"><span class="info-label">MAC Address</span><span class="info-value" id="info-mac">--</span></div>
+              <div class="info-item"><span class="info-label">WiFi SSID</span><span class="info-value" id="info-ssid">--</span></div>
+              <div class="info-item"><span class="info-label">RSSI</span><span class="info-value" id="info-rssi">--</span></div>
+              <div class="info-item"><span class="info-label">IP Address</span><span class="info-value" id="info-ip">--</span></div>
+              <div class="info-item"><span class="info-label">Vitals Interval</span><span class="info-value" id="info-vitals-int">--</span></div>
+              <div class="info-item"><span class="info-label">Device Uptime</span><span class="info-value" id="device-uptime">--</span></div>
+            </div>
+          </div>
+          <div class="cmd-panel" style="margin-bottom:0">
+            <div class="cmd-row" style="margin-bottom: 0.75rem;">
+              <button class="cmd-btn" onclick="sendPing()">Ping / Status</button>
+              <button class="cmd-btn danger" onclick="sendReboot()">Reboot Device</button>
+            </div>
+            <div class="cmd-row">
+              <label style="font-size:0.8rem; color:var(--text-muted);">Vitals interval:</label>
+              <input type="number" class="cmd-input" id="interval-input" placeholder="5" min="1" value="5">
+              <span style="font-size:0.8rem; color:var(--text-muted);">sec</span>
+              <button class="cmd-btn" onclick="setVitalsInterval()">Set</button>
+            </div>
+            <hr style="border-color: var(--border); margin: 0.75rem 0;">
+            <div style="margin-bottom: 0.5rem;">
+              <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">WiFi Configuration</label>
+            </div>
+            <div class="cmd-row" style="margin-bottom: 0.4rem;">
+              <label style="font-size:0.8rem; color:var(--text-muted);">SSID:</label>
+              <input type="text" class="cmd-input" id="wifi-ssid-input" placeholder="Network name" style="flex:1; min-width:120px;">
+            </div>
+            <div class="cmd-row" style="margin-bottom: 0.5rem;">
+              <label style="font-size:0.8rem; color:var(--text-muted);">Password:</label>
+              <input type="password" class="cmd-input" id="wifi-pass-input" placeholder="Password" style="flex:1; min-width:120px;">
+            </div>
+            <div class="cmd-row">
+              <button class="cmd-btn" onclick="sendSetWifi()">Set WiFi</button>
+              <button class="cmd-btn danger" onclick="sendClearWifi()">Reset to Default</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Activity Log ======== -->
+    <div class="section-collapsible" id="section-log">
+      <div class="section-header" onclick="toggleSection('section-log')">
+        <span class="chart-title">Activity Log</span>
+        <span class="section-chevron">&#x25BC;</span>
+      </div>
+      <div class="section-body">
+        <div class="log-panel">
+          <div id="log-container"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======== Session Browser Modal ======== -->
+  <div class="modal-overlay" id="session-modal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="chart-title" style="margin-bottom:0">Session History</span>
+        <button class="pb-btn" onclick="closeSessionModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="session-list" style="margin-bottom:1rem;"></div>
+        <div class="custom-range">
+          <div class="chart-title" style="margin-bottom:0.5rem">Custom Time Range</div>
+          <div class="cmd-row" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.8rem;color:var(--text-muted);">From:</label>
+            <input type="datetime-local" class="cmd-input" id="range-start" style="width:auto;">
+          </div>
+          <div class="cmd-row" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.8rem;color:var(--text-muted);">To:</label>
+            <input type="datetime-local" class="cmd-input" id="range-end" style="width:auto;">
+          </div>
+          <button class="cmd-btn" onclick="loadCustomRange()">Load Range</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    HRBR V1.0 &mdash; Radar Sleep Monitor Dashboard &mdash; KC2507V005
+  </footer>
+
+  <!-- ======== Libraries (CDN) ======== -->
+  <script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- ======== Application Scripts ======== -->
+  <script src="js/utils.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/sleep-display.js"></script>
+  <script src="js/playback.js"></script>
+  <script src="js/mobile.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

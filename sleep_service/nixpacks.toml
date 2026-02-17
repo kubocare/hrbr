@@ -1,0 +1,5 @@
+[phases.setup]
+aptPkgs = ["libpq-dev"]
+
+[start]
+cmd = "python sleep_service.py --api"
