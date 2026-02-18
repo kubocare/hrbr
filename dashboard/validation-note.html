@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRBR Sleep Classifier — Technical Note</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a2e;
+      --muted: #64748b;
+      --accent: #6c5ce7;
+      --border: #e2e8f0;
+      --card-bg: #f8fafc;
+      --green: #059669;
+      --yellow: #d97706;
+      --red: #dc2626;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+    /* Header */
+    .header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .header .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .header .meta {
+      margin-top: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    /* Sections */
+    h2 {
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin: 2rem 0 0.8rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.2rem 0 0.4rem;
+      color: var(--text);
+    }
+    p { margin-bottom: 0.7rem; }
+    ul, ol { margin: 0.5rem 0 1rem 1.5rem; }
+    li { margin-bottom: 0.3rem; }
+    strong { color: var(--text); }
+    code {
+      background: #f1f5f9;
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      font-size: 0.88em;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0 1.2rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.55rem 0.8rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    th {
+      background: var(--card-bg);
+      font-weight: 600;
+      color: var(--accent);
+    }
+    /* Status badges */
+    .badge {
+      display: inline-block;
+      padding: 0.15em 0.6em;
+      border-radius: 4px;
+      font-size: 0.8em;
+      font-weight: 600;
+    }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-partial { background: #fef3c7; color: #92400e; }
+    .badge-gap { background: #fee2e2; color: #991b1b; }
+    /* Callouts */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--card-bg);
+      padding: 0.8rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .callout.important {
+      border-left-color: var(--yellow);
+      background: #fffbeb;
+    }
+    .callout.status {
+      border-left-color: var(--green);
+      background: #f0fdf4;
+    }
+    /* Reference list */
+    .ref-list li { margin-bottom: 0.8rem; line-height: 1.6; }
+    .ref-list a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .ref-list a:hover { text-decoration: underline; }
+    /* Footer */
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    /* Print */
+    @media print {
+      body { padding: 0.5cm 1cm; max-width: 100%; font-size: 10pt; line-height: 1.5; }
+      .no-print { display: none; }
+
+      /* Page setup */
+      @page { size: A4; margin: 1.5cm 1.8cm; }
+      @page :first { margin-top: 1cm; }
+
+      /* Each h2 section starts on a new page (except the first) */
+      h2 { page-break-before: always; margin-top: 0; padding-top: 0.3rem; }
+      /* Don't break before the very first section */
+      h2:first-of-type { page-break-before: avoid; }
+
+      /* Never break inside these elements */
+      table, .callout, ol, ul { page-break-inside: avoid; }
+      tr { page-break-inside: avoid; }
+
+      /* Keep headings attached to their content */
+      h2, h3 { page-break-after: avoid; }
+
+      /* Keep callouts with their preceding paragraph */
+      .callout { page-break-before: avoid; }
+
+      /* Footer always on last page */
+      .footer { page-break-before: avoid; margin-top: 1.5rem; }
+
+      /* Ensure badges print with background colors */
+      .badge, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      /* Slightly tighter spacing for print */
+      .header { margin-bottom: 1rem; padding-bottom: 0.8rem; }
+      table { font-size: 9pt; }
+      th, td { padding: 0.35rem 0.6rem; }
+
+      /* References: show URLs inline for print */
+      .ref-list a { color: #1a1a2e; }
+      .ref-list a::after { content: none; }
+      .ref-list li { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>HRBR Sleep Stage Classifier</h1>
+    <div class="subtitle">Technical Note: Algorithm Approach, Current Capabilities & Validation Status</div>
+    <div class="meta">HRBR V2.0 &mdash; KuboCare &mdash; Internal Document &mdash; February 2026</div>
+  </div>
+
+  <!-- ─── Purpose ─── -->
+  <h2>1. Purpose of This Document</h2>
+  <p>This note explains the technical approach behind the HRBR sleep stage classifier, what sensor inputs it uses, how it differs from clinical polysomnography (PSG), and what steps are needed for validation. It is intended to set correct expectations for internal testing.</p>
+
+  <div class="callout important">
+    <strong>Key takeaway:</strong> The current classifier is a <strong>first-pass heuristic</strong> designed to enable full pipeline testing (sensor &rarr; cloud &rarr; dashboard). It has <strong>not been clinically validated</strong> and should not be treated as a medical-grade sleep staging system.
+  </div>
+
+  <!-- ─── What we measure ─── -->
+  <h2>2. What the Sensor Measures</h2>
+  <p>The HRBR device uses a <strong>Seeed MR60BHA2 60 GHz mmWave radar</strong>, which provides the following raw signals:</p>
+
+  <table>
+    <tr><th>Signal</th><th>What It Captures</th><th>Update Rate</th></tr>
+    <tr><td>Heart Rate (HR)</td><td>Beats per minute via chest micro-motion</td><td>~1 Hz</td></tr>
+    <tr><td>Breathing Rate (BR)</td><td>Respirations per minute via torso motion</td><td>~1 Hz</td></tr>
+    <tr><td>Distance</td><td>Subject distance in meters</td><td>~1 Hz</td></tr>
+    <tr><td>Presence</td><td>Binary human presence detection</td><td>~1 Hz</td></tr>
+    <tr><td>Phase Data (3 channels)</td><td>Total phase, breath phase, heart phase &mdash; sub-millimeter body motion</td><td>~1 Hz</td></tr>
+    <tr><td>Ambient Light</td><td>Room illumination in lux (BH1750 sensor)</td><td>~1 Hz</td></tr>
+  </table>
+
+  <!-- ─── What we compute ─── -->
+  <h2>3. Derived Features Used for Classification</h2>
+  <p>From the raw signals above, the backend computes the following features every 30 seconds over a 5-minute sliding window:</p>
+
+  <table>
+    <tr><th>Feature</th><th>Derivation</th><th>Role in Classifier</th><th>Status</th></tr>
+    <tr>
+      <td><strong>HR Delta</strong></td>
+      <td>% drop from calibrated baseline HR</td>
+      <td>Primary sleep/wake discriminator</td>
+      <td><span class="badge badge-ok">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>HR CV</strong> (HR variability proxy)</td>
+      <td>Coefficient of variation of HR over window</td>
+      <td>Distinguishes Deep (low CV) vs REM (high CV)</td>
+      <td><span class="badge badge-partial">Proxy only</span></td>
+    </tr>
+    <tr>
+      <td><strong>HR Std</strong> (HRV proxy)</td>
+      <td>Standard deviation of HR values in window</td>
+      <td>Secondary confidence booster</td>
+      <td><span class="badge badge-partial">Proxy only</span></td>
+    </tr>
+    <tr>
+      <td><strong>Phase Movement</strong></td>
+      <td>Std of detrended, unwrapped radar total phase</td>
+      <td>Movement detection (sub-mm sensitivity)</td>
+      <td><span class="badge badge-ok">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Breath Regularity</strong></td>
+      <td>Autocorrelation of breath phase (Wiener-Khinchin via FFT)</td>
+      <td>Respiratory periodicity: regular (Deep) vs irregular (REM)</td>
+      <td><span class="badge badge-ok">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Breath Amplitude</strong></td>
+      <td>Peak-to-peak of detrended breath phase</td>
+      <td>Breathing depth indicator</td>
+      <td><span class="badge badge-ok">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>BR CV</strong> (resp. variability)</td>
+      <td>Coefficient of variation of BR over window</td>
+      <td>Regular vs irregular breathing</td>
+      <td><span class="badge badge-partial">Proxy only</span></td>
+    </tr>
+  </table>
+
+  <!-- ─── Comparison ─── -->
+  <h2>4. Comparison with Clinical Standards</h2>
+  <p>Sleep staging in clinical polysomnography (PSG) relies on multiple physiological signals. Here is how our current setup compares:</p>
+
+  <table>
+    <tr><th>Parameter</th><th>Clinical PSG (Gold Standard)</th><th>HRBR Implementation</th><th>Gap</th></tr>
+    <tr>
+      <td><strong>Heart Rate Variability</strong></td>
+      <td>Beat-to-beat R-R intervals from ECG (RMSSD, SDNN, pNN50, frequency-domain HF/LF)</td>
+      <td><code>hr_std</code> and <code>hr_cv</code> over 5-min window &mdash; captures macro-variability only, not beat-to-beat dynamics</td>
+      <td><span class="badge badge-partial">Partial</span></td>
+    </tr>
+    <tr>
+      <td><strong>Respiratory Variability</strong></td>
+      <td>Chest/abdomen plethysmography with breath-by-breath analysis</td>
+      <td><code>br_cv</code>, <code>breath_regularity</code> (autocorrelation), <code>breath_amplitude</code> from radar phase</td>
+      <td><span class="badge badge-partial">Partial</span></td>
+    </tr>
+    <tr>
+      <td><strong>Body Movement</strong></td>
+      <td>Actigraphy or EMG (chin + limb)</td>
+      <td>Sub-mm phase movement from 60 GHz radar &mdash; actually quite sensitive</td>
+      <td><span class="badge badge-ok">Good</span></td>
+    </tr>
+    <tr>
+      <td><strong>Brain Activity (EEG)</strong></td>
+      <td>Multi-channel EEG: delta waves (Deep), sawtooth (REM), spindles (N2)</td>
+      <td>Not available &mdash; radar cannot measure brain waves</td>
+      <td><span class="badge badge-gap">Missing</span></td>
+    </tr>
+    <tr>
+      <td><strong>Eye Movement (EOG)</strong></td>
+      <td>Electrooculography for REM detection</td>
+      <td>Not available</td>
+      <td><span class="badge badge-gap">Missing</span></td>
+    </tr>
+    <tr>
+      <td><strong>Muscle Tone (EMG)</strong></td>
+      <td>Chin EMG for REM atonia detection</td>
+      <td>Not available</td>
+      <td><span class="badge badge-gap">Missing</span></td>
+    </tr>
+  </table>
+
+  <div class="callout">
+    <strong>Note on HRV:</strong> True HRV requires individual heartbeat intervals (R-R or IBI), which the MR60BHA2 radar does not provide. It outputs a smoothed heart rate value at ~1 Hz. Our <code>hr_std</code> captures rate <em>trends</em> over minutes, not the beat-to-beat autonomic nervous system dynamics that clinically differentiate Deep sleep (parasympathetic dominance) from REM (sympathetic bursts).
+  </div>
+
+  <!-- ─── Classifier approach ─── -->
+  <h2>5. Classification Approach</h2>
+  <p>The classifier uses a <strong>rule-based decision tree</strong> with 5 rules evaluated in priority order:</p>
+  <ol>
+    <li><strong>Movement check</strong> &rarr; AWAKE (if significant body movement detected)</li>
+    <li><strong>HR baseline check</strong> &rarr; AWAKE (if HR has not dropped below baseline)</li>
+    <li><strong>Deep sleep check</strong> &rarr; DEEP (if HR dropped &ge;10% AND HR very regular, CV &lt;4%)</li>
+    <li><strong>REM check</strong> &rarr; REM (if HR variable, CV &gt;8%)</li>
+    <li><strong>Default</strong> &rarr; LIGHT (sleeping, but not matching Deep or REM criteria)</li>
+  </ol>
+
+  <p>Each classification also outputs a <strong>confidence score</strong> (0&ndash;100%) that increases when secondary features (breathing regularity, breath amplitude, HRV proxy) align with the primary rule.</p>
+
+  <h3>What This Approach Can Do Well</h3>
+  <ul>
+    <li>Reliably detect <strong>sleep vs. wake</strong> transitions (movement + HR baseline shift)</li>
+    <li>Detect <strong>deep sleep candidates</strong> via sustained HR drop + low variability</li>
+    <li>Detect <strong>body movement</strong> at sub-millimeter level via radar phase</li>
+    <li>Measure <strong>breathing regularity</strong> using autocorrelation</li>
+  </ul>
+
+  <h3>What This Approach Cannot Do Reliably</h3>
+  <ul>
+    <li><strong>REM vs. Light</strong> differentiation &mdash; without EEG/EOG, distinguishing REM from light sleep based solely on HR variability has limited accuracy</li>
+    <li><strong>N1 vs. N2 separation</strong> &mdash; these NREM sub-stages require EEG features (sleep spindles, K-complexes) that are not available</li>
+    <li><strong>Beat-to-beat HRV analysis</strong> &mdash; the radar provides smoothed HR, not individual heartbeat intervals</li>
+  </ul>
+
+  <!-- ─── Validation status ─── -->
+  <h2>6. Validation Status</h2>
+
+  <div class="callout status">
+    <strong>Current status:</strong> The classifier has <strong>not been validated</strong> against any reference device or clinical PSG. All classification thresholds are based on published sleep physiology literature and have been empirically set, not trained or tested on ground truth data.
+  </div>
+
+  <table>
+    <tr><th>Aspect</th><th>Status</th></tr>
+    <tr><td>Algorithm implementation</td><td><span class="badge badge-ok">Complete</span></td></tr>
+    <tr><td>End-to-end pipeline (sensor &rarr; cloud &rarr; dashboard)</td><td><span class="badge badge-ok">Working</span></td></tr>
+    <tr><td>Data collection infrastructure</td><td><span class="badge badge-ok">Ready</span></td></tr>
+    <tr><td>Validation against reference device</td><td><span class="badge badge-gap">Not done</span></td></tr>
+    <tr><td>Threshold tuning with real sleep data</td><td><span class="badge badge-gap">Not done</span></td></tr>
+    <tr><td>Accuracy metrics (Cohen's kappa, sensitivity/specificity)</td><td><span class="badge badge-gap">Not done</span></td></tr>
+  </table>
+
+  <!-- ─── Next steps ─── -->
+  <h2>7. Recommended Validation Steps</h2>
+  <ol>
+    <li><strong>Collect reference data:</strong> Run the HRBR device alongside a validated consumer sleep tracker (e.g., Oura Ring, Withings Sleep Mat, or Garmin) during overnight sleep sessions</li>
+    <li><strong>Export and align data:</strong> Use the CSV download feature to export HRBR epoch data, align timestamps with the reference device's sleep staging</li>
+    <li><strong>Compute accuracy metrics:</strong> Epoch-by-epoch comparison &mdash; overall accuracy, Cohen's kappa, per-stage sensitivity and specificity</li>
+    <li><strong>Tune thresholds:</strong> Adjust classifier thresholds based on real data patterns, or explore ML-based approaches (Random Forest, LSTM) if rule-based performance is insufficient</li>
+    <li><strong>Iterate:</strong> Repeat across multiple subjects and sleep conditions</li>
+  </ol>
+
+  <h2>8. Summary</h2>
+  <p>The HRBR sleep classifier is a <strong>functional prototype</strong> that provides plausible sleep stage estimations using radar-derived HR, BR, movement, and phase features. It serves its purpose of enabling internal end-to-end system testing.</p>
+  <p>However, it is <strong>not a substitute for validated sleep staging</strong>. The absence of EEG and true beat-to-beat HRV means that fine-grained stage differentiation (especially REM vs. Light) has inherent limitations. The data collection infrastructure is in place, and the logical next step is systematic validation against a reference device.</p>
+
+  <!-- ─── References ─── -->
+  <h2>9. References &amp; Sources</h2>
+
+  <h3>Clinical Standards &amp; Guidelines</h3>
+  <ol class="ref-list">
+    <li>
+      <strong>AASM Scoring Manual</strong> &mdash; American Academy of Sleep Medicine.<br>
+      <em>The AASM Manual for the Scoring of Sleep and Associated Events (Version 3, 2023).</em> The gold standard for PSG-based sleep stage classification rules.<br>
+      <a href="https://aasm.org/clinical-resources/scoring-manual/" target="_blank">https://aasm.org/clinical-resources/scoring-manual/</a>
+    </li>
+    <li>
+      <strong>Task Force of ESC &amp; NASPE (1996)</strong>.<br>
+      <em>"Heart rate variability: standards of measurement, physiological interpretation and clinical use."</em> European Heart Journal, 17(3), 354&ndash;381. The foundational standards document for HRV measurement &mdash; time-domain, frequency-domain, and nonlinear methods.<br>
+      <a href="https://academic.oup.com/eurheartj/article/17/3/354/485572" target="_blank">European Heart Journal (full text)</a> &nbsp;|&nbsp;
+      <a href="https://pubmed.ncbi.nlm.nih.gov/8598068/" target="_blank">PubMed: 8598068</a>
+    </li>
+    <li>
+      <strong>Cohen's Kappa</strong> &mdash; Inter-rater reliability metric.<br>
+      <em>"Interrater reliability: the kappa statistic."</em> Standard metric for sleep staging agreement studies (0.61&ndash;0.80 = substantial, &gt;0.80 = almost perfect).<br>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/" target="_blank">PMC: Clinical explanation</a> &nbsp;|&nbsp;
+      <a href="https://en.wikipedia.org/wiki/Cohen%27s_kappa" target="_blank">Wikipedia: Cohen's kappa</a>
+    </li>
+  </ol>
+
+  <h3>Research Papers: Radar-Based Sleep Monitoring</h3>
+  <ol class="ref-list" start="4">
+    <li>
+      <strong>Zhao, M. et al. (2017)</strong>. MIT CSAIL.<br>
+      <em>"Learning Sleep Stages from Radio Signals: A Conditional Adversarial Architecture."</em> ICML 2017. Demonstrated sleep staging (Wake/Light/Deep/REM) using reflected RF signals, achieving 79.8% accuracy and Cohen's kappa of 0.70.<br>
+      <a href="https://sleep.csail.mit.edu/" target="_blank">Project page</a> &nbsp;|&nbsp;
+      <a href="https://people.csail.mit.edu/mingmin/papers/rfsleep-paper.pdf" target="_blank">PDF</a>
+    </li>
+    <li>
+      <strong>Vital Sign Monitoring Using FMCW Radar in Various Sleeping Scenarios</strong>. PMC, 2020.<br>
+      <em>Evaluates FMCW radar for HR and respiration monitoring during sleep, including sleep stage classification from radar signals.</em><br>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7696080/" target="_blank">PMC: Full text (open access)</a>
+    </li>
+    <li>
+      <strong>Zhai, Q. et al. (2022)</strong>.<br>
+      <em>"Machine Learning-Enabled Noncontact Sleep Structure Prediction."</em> Advanced Intelligent Systems. Noncontact sleep structure prediction using a single radar sensor with convolutional recurrent neural network.<br>
+      <a href="https://advanced.onlinelibrary.wiley.com/doi/full/10.1002/aisy.202100227" target="_blank">Wiley: Full text</a>
+    </li>
+    <li>
+      <strong>IEEE Review Papers on mmWave Radar Sleep Monitoring</strong>.<br>
+      <em>Survey articles covering the landscape of millimeter-wave radar-based non-contact sleep monitoring research.</em><br>
+      <a href="https://ieeexplore.ieee.org/document/9730151/" target="_blank">IEEE: Review (2022a)</a> &nbsp;|&nbsp;
+      <a href="https://ieeexplore.ieee.org/document/9753424/" target="_blank">IEEE: Review (2022b)</a>
+    </li>
+  </ol>
+
+  <h3>Signal Processing</h3>
+  <ol class="ref-list" start="8">
+    <li>
+      <strong>Wiener&ndash;Khinchin Theorem</strong>.<br>
+      <em>States that the power spectral density of a stationary random process equals the Fourier transform of its autocorrelation function.</em> Used in our breath regularity computation via FFT-based autocorrelation.<br>
+      <a href="https://en.wikipedia.org/wiki/Wiener%E2%80%93Khinchin_theorem" target="_blank">Wikipedia: Wiener&ndash;Khinchin theorem</a>
+    </li>
+  </ol>
+
+  <h3>Hardware &amp; Sensor Documentation</h3>
+  <ol class="ref-list" start="9">
+    <li>
+      <strong>Seeed Studio MR60BHA2</strong> &mdash; 60 GHz mmWave Breathing &amp; Heartbeat Sensor.<br>
+      <a href="https://www.seeedstudio.com/MR60BHA2-60GHz-mmWave-Sensor-Breathing-and-Heartbeat-Module-p-5945.html" target="_blank">Product page</a> &nbsp;|&nbsp;
+      <a href="https://wiki.seeedstudio.com/getting_started_with_mr60bha2_mmwave_kit/" target="_blank">Getting Started Wiki</a>
+    </li>
+    <li>
+      <strong>Seeed Studio XIAO ESP32C6</strong> &mdash; Wi-Fi 6, BLE 5.3, Zigbee microcontroller.<br>
+      <a href="https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C6-p-5884.html" target="_blank">Product page</a> &nbsp;|&nbsp;
+      <a href="https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/" target="_blank">Getting Started Wiki</a>
+    </li>
+    <li>
+      <strong>ROHM BH1750FVI</strong> &mdash; Digital 16-bit Ambient Light Sensor (I2C, 1&ndash;65535 lux).<br>
+      <a href="https://www.mouser.com/datasheet/2/348/bh1750fvi-e-186247.pdf" target="_blank">Datasheet (PDF)</a>
+    </li>
+  </ol>
+
+  <h3>Software &amp; Infrastructure</h3>
+  <ol class="ref-list" start="12">
+    <li>
+      <strong>HiveMQ Cloud</strong> &mdash; Managed MQTT broker with TLS and WebSocket support.<br>
+      <a href="https://docs.hivemq.com/hivemq-cloud/index.html" target="_blank">Documentation</a> &nbsp;|&nbsp;
+      <a href="https://docs.hivemq.com/hivemq-cloud/quick-start-guide.html" target="_blank">Quick Start</a>
+    </li>
+    <li>
+      <strong>Railway</strong> &mdash; Cloud deployment platform (Python backend + PostgreSQL).<br>
+      <a href="https://railway.com/" target="_blank">Homepage</a> &nbsp;|&nbsp;
+      <a href="https://docs.railway.com/" target="_blank">Documentation</a>
+    </li>
+    <li>
+      <strong>Cloudflare Pages</strong> &mdash; Static site hosting on Cloudflare's global edge network.<br>
+      <a href="https://pages.cloudflare.com/" target="_blank">Homepage</a> &nbsp;|&nbsp;
+      <a href="https://developers.cloudflare.com/pages/" target="_blank">Developer Docs</a>
+    </li>
+    <li>
+      <strong>Chart.js</strong> &mdash; Open-source HTML5 charting library (MIT license).<br>
+      <a href="https://www.chartjs.org/" target="_blank">Homepage</a> &nbsp;|&nbsp;
+      <a href="https://www.chartjs.org/docs/latest/" target="_blank">Documentation</a>
+    </li>
+    <li>
+      <strong>Eclipse Paho MQTT JavaScript Client</strong> &mdash; Browser-based MQTT client via WebSocket.<br>
+      <a href="https://eclipse.dev/paho/clients/js/" target="_blank">Homepage</a> &nbsp;|&nbsp;
+      <a href="https://github.com/eclipse-paho/paho.mqtt.javascript" target="_blank">GitHub</a>
+    </li>
+  </ol>
+
+  <div class="footer">
+    HRBR V2.0 &mdash; KuboCare &mdash; Internal Use Only<br>
+    Dashboard: hrbr-kc.pages.dev &nbsp;|&nbsp; Manual: hrbr-kc.pages.dev/manual.html
+  </div>
+
+</body>
+</html>
