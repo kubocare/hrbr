@@ -69,15 +69,13 @@ load_config() {
 
 ask() {
     local var_name="$1" prompt_text="$2" default="$3"
-    local saved
+    local input saved
     saved=$(load_config "$var_name" "$default")
     if [ -n "$saved" ] && [ "$saved" != "$default" ]; then
-        prompt "$prompt_text [$saved]: "
-        read -r input
+        read -rp "$(echo -e "${YELLOW}▸ ${prompt_text} [${saved}]: ${NC}")" input
         input="${input:-$saved}"
     else
-        prompt "$prompt_text${default:+ [$default]}: "
-        read -r input
+        read -rp "$(echo -e "${YELLOW}▸ ${prompt_text}${default:+ [${default}]}: ${NC}")" input
         input="${input:-$default}"
     fi
     save_config "$var_name" "$input"
@@ -86,16 +84,14 @@ ask() {
 
 ask_secret() {
     local var_name="$1" prompt_text="$2"
-    local saved
+    local input saved
     saved=$(load_config "$var_name" "")
     if [ -n "$saved" ]; then
-        prompt "$prompt_text [****saved****]: "
-        read -rs input
+        read -rsp "$(echo -e "${YELLOW}▸ ${prompt_text} [****saved****]: ${NC}")" input
         echo
         input="${input:-$saved}"
     else
-        prompt "$prompt_text: "
-        read -rs input
+        read -rsp "$(echo -e "${YELLOW}▸ ${prompt_text}: ${NC}")" input
         echo
     fi
     save_config "$var_name" "$input"

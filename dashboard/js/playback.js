@@ -43,32 +43,41 @@ function toLocalISOString(date) {
   return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-async function fetchSessions() {
+async function fetchSessions(retries = 2) {
   const list = document.getElementById('session-list');
   if (!list) return;
   list.innerHTML = '<div style="color:var(--text-muted);padding:0.5rem;">Loading sessions...</div>';
 
-  try {
-    const boardParam = selectedDevice ? `?board_id=${encodeURIComponent(selectedDevice)}` : '';
-    const resp = await fetch(`${getApiBase()}/sessions${boardParam}`);
-    const sessions = await resp.json();
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const boardParam = selectedDevice ? `?board_id=${encodeURIComponent(selectedDevice)}` : '';
+      const resp = await fetch(`${getApiBase()}/sessions${boardParam}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const sessions = await resp.json();
 
-    if (!sessions || sessions.length === 0) {
-      list.innerHTML = '<div style="color:var(--text-muted);padding:0.5rem;">No sessions found. Use custom time range below to load raw data.</div>';
-      return;
-    }
+      if (!sessions || sessions.length === 0) {
+        list.innerHTML = '<div style="color:var(--text-muted);padding:0.5rem;">No sessions found. Use custom time range below to load raw data.</div>';
+        return;
+      }
 
-    list.innerHTML = sessions.map(s => `
-      <div class="session-item" onclick="loadSession(${s.id})">
-        <div class="session-date">${formatDateTime(s.start_time)}</div>
-        <div class="session-meta">
-          Duration: ${formatDuration(s.sleep_time_min)} | Efficiency: ${s.efficiency ? Math.round(s.efficiency) + '%' : '--'}
-          | Epochs: ${s.total_epochs || 0}
+      list.innerHTML = sessions.map(s => `
+        <div class="session-item" onclick="loadSession(${s.id})">
+          <div class="session-date">${formatDateTime(s.start_time)}</div>
+          <div class="session-meta">
+            Duration: ${formatDuration(s.sleep_time_min)} | Efficiency: ${s.efficiency ? Math.round(s.efficiency) + '%' : '--'}
+            | Epochs: ${s.total_epochs || 0}
+          </div>
         </div>
-      </div>
-    `).join('');
-  } catch (e) {
-    list.innerHTML = `<div style="color:var(--red);padding:0.5rem;">Failed to load sessions: ${e.message}</div>`;
+      `).join('');
+      return; // Success
+    } catch (e) {
+      if (attempt < retries) {
+        list.innerHTML = `<div style="color:var(--text-muted);padding:0.5rem;">Retrying... (${attempt + 1}/${retries})</div>`;
+        await new Promise(r => setTimeout(r, 2000));
+        continue;
+      }
+      list.innerHTML = `<div style="color:var(--red);padding:0.5rem;">Failed to load sessions: ${e.message}</div>`;
+    }
   }
 }
 
@@ -127,8 +136,9 @@ async function loadCustomRange() {
       fetch(`${getApiBase()}/epochs?${params}`)
     ]);
 
+    if (!vitalsResp.ok) throw new Error(`Vitals API returned HTTP ${vitalsResp.status}`);
     playbackData = await vitalsResp.json();
-    playbackEpochs = await epochsResp.json();
+    playbackEpochs = epochsResp.ok ? await epochsResp.json() : [];
 
     playbackData.sort((a, b) => a.timestamp - b.timestamp);
     playbackEpochs.sort((a, b) => a.timestamp - b.timestamp);
@@ -142,6 +152,107 @@ async function loadCustomRange() {
     addLog('playback', `Loaded ${playbackData.length} vitals, ${playbackEpochs.length} epochs`);
   } catch (e) {
     addLog('playback', `Failed to load data: ${e.message}`);
+  }
+}
+
+// ---- CSV Download ----
+
+function downloadCSV() {
+  if (playbackData.length === 0) {
+    alert('No data loaded. Use History to load data first.');
+    return;
+  }
+
+  const headers = ['timestamp', 'datetime', 'board_id', 'hr', 'br', 'distance', 'presence', 'lux',
+                   'total_phase', 'breath_phase', 'heart_phase', 'uptime_ms'];
+  const rows = playbackData.map(row => {
+    const dt = new Date(row.timestamp * 1000).toISOString();
+    return [
+      row.timestamp, dt, row.board_id || '',
+      row.hr != null ? row.hr : '', row.br != null ? row.br : '',
+      row.distance != null ? row.distance : '',
+      row.presence != null ? (row.presence ? 1 : 0) : '',
+      row.lux != null ? row.lux : '',
+      row.total_phase != null ? row.total_phase : '',
+      row.breath_phase != null ? row.breath_phase : '',
+      row.heart_phase != null ? row.heart_phase : '',
+      row.uptime_ms != null ? row.uptime_ms : ''
+    ].join(',');
+  });
+
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+
+  const startDt = new Date(playbackData[0].timestamp * 1000);
+  const dateStr = startDt.toISOString().slice(0, 10);
+  const filename = `hrbr_vitals_${dateStr}.csv`;
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function downloadRangeCSV() {
+  const startInput = document.getElementById('range-start');
+  const endInput = document.getElementById('range-end');
+  if (!startInput || !endInput) return;
+
+  const startTs = new Date(startInput.value).getTime() / 1000;
+  const endTs = new Date(endInput.value).getTime() / 1000;
+  if (isNaN(startTs) || isNaN(endTs) || endTs <= startTs) {
+    alert('Invalid time range');
+    return;
+  }
+
+  try {
+    const params = new URLSearchParams({ start: startTs, end: endTs, limit: 10000 });
+    if (selectedDevice) params.set('board_id', selectedDevice);
+
+    const resp = await fetch(`${getApiBase()}/vitals?${params}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+
+    if (data.length === 0) {
+      alert('No data found in the selected range');
+      return;
+    }
+
+    data.sort((a, b) => a.timestamp - b.timestamp);
+
+    const headers = ['timestamp', 'datetime', 'board_id', 'hr', 'br', 'distance', 'presence', 'lux',
+                     'total_phase', 'breath_phase', 'heart_phase', 'uptime_ms'];
+    const rows = data.map(row => {
+      const dt = new Date(row.timestamp * 1000).toISOString();
+      return [
+        row.timestamp, dt, row.board_id || '',
+        row.hr != null ? row.hr : '', row.br != null ? row.br : '',
+        row.distance != null ? row.distance : '',
+        row.presence != null ? (row.presence ? 1 : 0) : '',
+        row.lux != null ? row.lux : '',
+        row.total_phase != null ? row.total_phase : '',
+        row.breath_phase != null ? row.breath_phase : '',
+        row.heart_phase != null ? row.heart_phase : '',
+        row.uptime_ms != null ? row.uptime_ms : ''
+      ].join(',');
+    });
+
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+
+    const dateStr = new Date(startTs * 1000).toISOString().slice(0, 10);
+    const filename = `hrbr_vitals_${dateStr}.csv`;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert(`Failed to download: ${e.message}`);
   }
 }
 

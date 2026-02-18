@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HRBR Manual</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card-bg: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e1e4ea;
+      --text-muted: #8b8fa3;
+      --accent: #6c5ce7;
+      --green: #00b894;
+      --red: #ff6b6b;
+      --yellow: #feca57;
+      --blue: #74b9ff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 0;
+    }
+    /* --- Layout --- */
+    .manual-container {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 0;
+      z-index: 10;
+    }
+    .sidebar h2 {
+      padding: 0 1.2rem 1rem;
+      font-size: 1rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+    }
+    .sidebar a {
+      display: block;
+      padding: 0.4rem 1.2rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+    .sidebar a:hover { color: var(--text); background: rgba(108,92,231,0.1); }
+    .sidebar a.section-head {
+      color: var(--text);
+      font-weight: 600;
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+    }
+    .sidebar .back-link {
+      display: block;
+      padding: 0.6rem 1.2rem;
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+    }
+    .content {
+      margin-left: 260px;
+      max-width: 900px;
+      padding: 2rem 3rem 4rem;
+    }
+    /* --- Typography --- */
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; color: var(--text); }
+    h1 small { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; }
+    h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    h3 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; color: var(--text); }
+    h4 { font-size: 1rem; margin: 1rem 0 0.3rem; color: var(--blue); }
+    p { margin-bottom: 0.8rem; }
+    ul, ol { margin: 0.5rem 0 1rem 1.5rem; }
+    li { margin-bottom: 0.3rem; }
+    strong { color: var(--text); }
+    code {
+      background: rgba(108,92,231,0.15);
+      padding: 0.15em 0.4em;
+      border-radius: 3px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.88em;
+    }
+    pre {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 0.8rem 0 1.2rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; }
+    /* --- Tables --- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0 1.5rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.5rem 0.8rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    th { background: var(--card-bg); color: var(--accent); font-weight: 600; }
+    td { background: rgba(26,29,39,0.5); }
+    /* --- Callouts --- */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: rgba(108,92,231,0.08);
+      padding: 0.8rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .callout.warning { border-left-color: var(--yellow); background: rgba(254,202,87,0.08); }
+    .callout.success { border-left-color: var(--green); background: rgba(0,184,148,0.08); }
+    /* --- Screenshots --- */
+    .screenshot {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 1rem 0 1.5rem;
+      background: var(--card-bg);
+    }
+    .screenshot img {
+      width: 100%;
+      display: block;
+    }
+    .screenshot .caption {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+    .screenshot-placeholder {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      margin: 1rem 0 1.5rem;
+    }
+    /* --- SVG diagrams --- */
+    svg text { user-select: none; }
+    /* --- LED color indicators --- */
+    .led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin-right: 0.3rem; }
+    .led-red { background: #ff6b6b; }
+    .led-blue { background: #74b9ff; }
+    .led-green { background: #00b894; }
+    .led-yellow { background: #feca57; }
+    .led-purple { background: #a29bfe; }
+    .led-off { background: #555; }
+    /* --- Stage colors --- */
+    .stage { display: inline-block; padding: 0.1em 0.5em; border-radius: 3px; font-weight: 600; font-size: 0.85em; }
+    .stage-awake { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+    .stage-light { background: rgba(116,185,255,0.2); color: #74b9ff; }
+    .stage-deep { background: rgba(108,92,231,0.2); color: #a29bfe; }
+    .stage-rem { background: rgba(0,184,148,0.2); color: #00b894; }
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .content { margin-left: 0; padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="manual-container">
+
+  <!-- ======== Sidebar Navigation ======== -->
+  <nav class="sidebar">
+    <a href="index.html" class="back-link">&larr; Back to Dashboard</a>
+    <h2>HRBR Manual</h2>
+    <a href="#overview" class="section-head">1. System Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#data-flow">Data Flow</a>
+    <a href="#mqtt-topics">MQTT Topics</a>
+
+    <a href="#dashboard" class="section-head">2. Dashboard</a>
+    <a href="#header-bar">Header &amp; Status Bar</a>
+    <a href="#vital-cards">Vital Sign Cards</a>
+    <a href="#charts">Real-Time Charts</a>
+    <a href="#sleep-stage">Sleep Stage Display</a>
+    <a href="#device-controls">Device Controls</a>
+    <a href="#history">History &amp; Playback</a>
+    <a href="#csv-download">CSV Download</a>
+
+    <a href="#firmware" class="section-head">3. ESP32 Firmware</a>
+    <a href="#fw-sensors">Sensors</a>
+    <a href="#fw-ema">EMA Filtering</a>
+    <a href="#fw-presence">Presence Detection</a>
+    <a href="#fw-led">LED Indicators</a>
+    <a href="#fw-commands">Remote Commands</a>
+
+    <a href="#algorithms" class="section-head">4. Algorithms</a>
+    <a href="#alg-buffer">Data Buffer</a>
+    <a href="#alg-features">Feature Extraction</a>
+    <a href="#alg-baseline">Baseline Calibration</a>
+    <a href="#alg-classifier">Sleep Classifier</a>
+    <a href="#alg-sessions">Session Management</a>
+    <a href="#alg-breath">Breath Regularity</a>
+
+    <a href="#infrastructure" class="section-head">5. Infrastructure</a>
+    <a href="#infra-services">Cloud Services</a>
+    <a href="#infra-config">Configuration</a>
+    <a href="#infra-env">Environment Variables</a>
+    <a href="#infra-deploy">Deployment</a>
+
+    <a href="#troubleshooting" class="section-head">6. Troubleshooting</a>
+  </nav>
+
+  <!-- ======== Main Content ======== -->
+  <div class="content">
+
+    <h1>HRBR Sleep Monitor <small>V2.0 &mdash; Internal Manual</small></h1>
+    <p style="color:var(--text-muted); margin-bottom: 2rem;">
+      Comprehensive technical manual for the HRBR radar-based sleep monitoring system.
+      Covers all dashboard features, classification algorithms, firmware behaviour, and deployment infrastructure.
+    </p>
+
+    <!-- ============================================================ -->
+    <h2 id="overview">1. System Overview</h2>
+
+    <h3 id="architecture">Architecture</h3>
+    <p>The HRBR system consists of four main components connected via MQTT:</p>
+
+    <svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:800px;margin:1rem 0 1.5rem;">
+      <defs>
+        <linearGradient id="grd-esp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00b894" stop-opacity="0.25"/><stop offset="100%" stop-color="#00b894" stop-opacity="0.08"/></linearGradient>
+        <linearGradient id="grd-mqtt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#feca57" stop-opacity="0.25"/><stop offset="100%" stop-color="#feca57" stop-opacity="0.08"/></linearGradient>
+        <linearGradient id="grd-rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6c5ce7" stop-opacity="0.25"/><stop offset="100%" stop-color="#6c5ce7" stop-opacity="0.08"/></linearGradient>
+        <linearGradient id="grd-cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#74b9ff" stop-opacity="0.25"/><stop offset="100%" stop-color="#74b9ff" stop-opacity="0.08"/></linearGradient>
+      </defs>
+
+      <!-- ── ESP32 Box ── -->
+      <rect x="30" y="50" width="180" height="100" rx="10" fill="url(#grd-esp)" stroke="#00b894" stroke-width="1.5"/>
+      <text x="120" y="82" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="14">ESP32C6 Device</text>
+      <text x="120" y="105" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">MR60BHA2 Radar</text>
+      <text x="120" y="122" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">BH1750 Lux</text>
+
+      <!-- ── Arrow: ESP32 → HiveMQ (right) ── -->
+      <line x1="210" y1="100" x2="325" y2="100" stroke="#feca57" stroke-width="2"/>
+      <polygon points="325,93 340,100 325,107" fill="#feca57"/>
+      <text x="268" y="89" text-anchor="middle" fill="#feca57" font-family="monospace" font-size="10" font-weight="600">MQTT TLS:8883</text>
+
+      <!-- ── HiveMQ Box ── -->
+      <rect x="340" y="50" width="200" height="100" rx="10" fill="url(#grd-mqtt)" stroke="#feca57" stroke-width="1.5"/>
+      <text x="440" y="82" text-anchor="middle" fill="#feca57" font-family="sans-serif" font-weight="700" font-size="14">HiveMQ Cloud</text>
+      <text x="440" y="105" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Managed MQTT Broker</text>
+      <text x="440" y="122" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Free: 100 conn, 10 GB/mo</text>
+
+      <!-- ── Arrow: HiveMQ → Railway (down-left) ── -->
+      <path d="M400,150 L400,220" stroke="#a29bfe" stroke-width="2" fill="none"/>
+      <polygon points="393,220 400,235 407,220" fill="#a29bfe"/>
+      <text x="383" y="190" text-anchor="end" fill="#a29bfe" font-family="monospace" font-size="10" font-weight="600">MQTT</text>
+
+      <!-- ── Arrow: HiveMQ → Dashboard (down-right) ── -->
+      <path d="M480,150 L480,220" stroke="#74b9ff" stroke-width="2" fill="none"/>
+      <polygon points="473,220 480,235 487,220" fill="#74b9ff"/>
+      <text x="497" y="190" text-anchor="start" fill="#74b9ff" font-family="monospace" font-size="10" font-weight="600">WSS:8884</text>
+
+      <!-- ── Railway Box ── -->
+      <rect x="280" y="240" width="200" height="120" rx="10" fill="url(#grd-rail)" stroke="#6c5ce7" stroke-width="1.5"/>
+      <text x="380" y="272" text-anchor="middle" fill="#a29bfe" font-family="sans-serif" font-weight="700" font-size="14">Railway</text>
+      <text x="380" y="295" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Python Backend + API</text>
+      <text x="380" y="312" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Sleep Classifier</text>
+      <text x="380" y="329" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">PostgreSQL</text>
+
+      <!-- ── Arrow: Dashboard → Railway (REST API, bidirectional) ── -->
+      <!-- Request arrow (top line): Dashboard → Railway -->
+      <line x1="546" y1="290" x2="495" y2="290" stroke="#8b8fa3" stroke-width="2" stroke-dasharray="6,3"/>
+      <polygon points="495,284 480,290 495,296" fill="#8b8fa3"/>
+      <!-- Response arrow (bottom line): Railway → Dashboard -->
+      <line x1="480" y1="310" x2="531" y2="310" stroke="#8b8fa3" stroke-width="2" stroke-dasharray="6,3"/>
+      <polygon points="531,304 546,310 531,316" fill="#8b8fa3"/>
+      <!-- Label -->
+      <text x="513" y="275" text-anchor="middle" fill="#e1e4ea" font-family="monospace" font-size="10" font-weight="600">REST API</text>
+      <text x="513" y="330" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="9">fetch /api/*</text>
+
+      <!-- ── Cloudflare Box ── -->
+      <rect x="546" y="240" width="200" height="120" rx="10" fill="url(#grd-cf)" stroke="#74b9ff" stroke-width="1.5"/>
+      <text x="646" y="272" text-anchor="middle" fill="#74b9ff" font-family="sans-serif" font-weight="700" font-size="14">Cloudflare Pages</text>
+      <text x="646" y="295" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Static Dashboard</text>
+      <text x="646" y="312" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Chart.js + Paho MQTT</text>
+      <text x="646" y="329" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11">Global CDN</text>
+
+      <!-- ── Legend ── -->
+      <rect x="30" y="395" width="740" height="35" rx="6" fill="rgba(26,29,39,0.6)" stroke="#2a2d3a" stroke-width="0.5"/>
+      <circle cx="60" cy="413" r="5" fill="#00b894"/><text x="72" y="417" fill="#8b8fa3" font-family="sans-serif" font-size="10">Device</text>
+      <circle cx="145" cy="413" r="5" fill="#feca57"/><text x="157" y="417" fill="#8b8fa3" font-family="sans-serif" font-size="10">Broker</text>
+      <circle cx="230" cy="413" r="5" fill="#6c5ce7"/><text x="242" y="417" fill="#8b8fa3" font-family="sans-serif" font-size="10">Backend</text>
+      <circle cx="325" cy="413" r="5" fill="#74b9ff"/><text x="337" y="417" fill="#8b8fa3" font-family="sans-serif" font-size="10">Dashboard</text>
+      <!-- Solid arrow legend -->
+      <line x1="430" y1="413" x2="458" y2="413" stroke="#feca57" stroke-width="2"/>
+      <polygon points="458,409 466,413 458,417" fill="#feca57"/>
+      <text x="474" y="417" fill="#8b8fa3" font-family="sans-serif" font-size="10">Data flow</text>
+      <!-- Dashed arrow legend -->
+      <line x1="565" y1="413" x2="593" y2="413" stroke="#8b8fa3" stroke-width="2" stroke-dasharray="5,3"/>
+      <polygon points="593,409 601,413 593,417" fill="#8b8fa3"/>
+      <text x="609" y="417" fill="#8b8fa3" font-family="sans-serif" font-size="10">API request/response</text>
+    </svg>
+
+    <table>
+      <tr><th>Component</th><th>Service</th><th>URL</th></tr>
+      <tr><td>MQTT Broker</td><td>HiveMQ Cloud (free)</td><td><code>*.s1.eu.hivemq.cloud</code></td></tr>
+      <tr><td>Backend + API</td><td>Railway</td><td><code>hrbr-v2-production.up.railway.app</code></td></tr>
+      <tr><td>Database</td><td>Railway PostgreSQL</td><td>(internal)</td></tr>
+      <tr><td>Dashboard</td><td>Cloudflare Pages</td><td><code>hrbr-kc.pages.dev</code></td></tr>
+      <tr><td>Device</td><td>XIAO ESP32C6</td><td>Seeed MR60BHA2 radar + BH1750 lux</td></tr>
+    </table>
+
+    <h3 id="data-flow">Data Flow</h3>
+    <ol>
+      <li><strong>ESP32</strong> reads radar sensor (HR, BR, distance, presence, phase data) and lux sensor every ~1s</li>
+      <li>Applies <strong>EMA filtering</strong> and <strong>outlier rejection</strong> on-device</li>
+      <li>Publishes JSON to <code>vitals</code> topic every 5s (configurable) via MQTT over TLS</li>
+      <li><strong>HiveMQ Cloud</strong> routes messages to all subscribers</li>
+      <li><strong>Railway backend</strong> receives vitals, stores in PostgreSQL, runs sleep classification every 30s</li>
+      <li><strong>Dashboard</strong> receives vitals via WebSocket (WSS:8884), displays live data and fetches history from Railway API</li>
+    </ol>
+
+    <h3 id="mqtt-topics">MQTT Topics</h3>
+    <table>
+      <tr><th>Topic</th><th>Direction</th><th>Description</th></tr>
+      <tr><td><code>vitals</code></td><td>Device &rarr; Cloud</td><td>Raw sensor readings (HR, BR, distance, presence, lux, phase data)</td></tr>
+      <tr><td><code>target</code></td><td>Device &rarr; Cloud</td><td>Radar target tracking (x, y, speed per detected person)</td></tr>
+      <tr><td><code>status</code></td><td>Device &rarr; Cloud</td><td>Device status (firmware, WiFi, intervals, uptime)</td></tr>
+      <tr><td><code>lwt</code></td><td>Device &rarr; Cloud</td><td>Last Will &amp; Testament (online/offline status)</td></tr>
+      <tr><td><code>cmd/V005</code></td><td>Cloud &rarr; Device</td><td>Commands (ping, reboot, set_wifi, set_config)</td></tr>
+      <tr><td><code>sleep/V005</code></td><td>Backend &rarr; Cloud</td><td>Sleep stage classifications (every 30s)</td></tr>
+      <tr><td><code>sleep/V005/summary</code></td><td>Backend &rarr; Cloud</td><td>Sleep session summaries (on session end)</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Topic naming:</strong> <code>V005</code> is the short device ID derived from <code>KC2507V005</code> by stripping the <code>KC2507</code> prefix.
+    </div>
+
+    <!-- ============================================================ -->
+    <h2 id="dashboard">2. Dashboard Features</h2>
+
+    <h3 id="header-bar">Header &amp; Status Bar</h3>
+    <div class="screenshot" id="img-header">
+      <img src="img/manual/header.png" alt="Dashboard header showing broker status, device status, device selector, and data age">
+      <div class="caption">Fig 1: Dashboard header with connection status indicators</div>
+    </div>
+
+    <table>
+      <tr><th>Indicator</th><th>States</th><th>Meaning</th></tr>
+      <tr><td>Broker</td><td><span class="led led-green"></span> Connected / <span class="led led-yellow"></span> Reconnecting / <span class="led led-off"></span> Disconnected</td><td>WebSocket connection to HiveMQ Cloud MQTT broker</td></tr>
+      <tr><td>Device</td><td><span class="led led-green"></span> Online / <span class="led led-yellow"></span> Waiting / <span class="led led-off"></span> Offline / Stale</td><td>Whether the selected device is actively sending vitals</td></tr>
+      <tr><td>Device Selector</td><td>Dropdown</td><td>Auto-populated as devices are discovered via MQTT messages</td></tr>
+      <tr><td>Data Age</td><td>"Live" / "Xs ago"</td><td>Time since last vitals message. Turns red if &gt;15s (stale)</td></tr>
+      <tr><td>Msgs</td><td>Counter</td><td>Total MQTT messages received this session</td></tr>
+    </table>
+
+    <p><strong>Device auto-discovery:</strong> When the dashboard connects to the broker, it subscribes to all topics. Any message containing a <code>"board"</code> field automatically registers that device in the selector dropdown. The first discovered device is auto-selected.</p>
+
+    <h3 id="vital-cards">Vital Sign Cards</h3>
+    <div class="screenshot" id="img-vitals">
+      <img src="img/manual/vitals-cards.png" alt="Vital sign cards showing HR, BR, distance, presence, lux, sleep stage, movement, HRV, breath amplitude, breath regularity">
+      <div class="caption">Fig 2: Vital sign cards with live sensor data</div>
+    </div>
+
+    <table>
+      <tr><th>Card</th><th>Source</th><th>Description</th></tr>
+      <tr><td><strong>Heart Rate</strong></td><td>Firmware EMA</td><td>EMA-filtered heart rate in BPM (40&ndash;200 range, outliers rejected)</td></tr>
+      <tr><td><strong>Breathing Rate</strong></td><td>Firmware EMA</td><td>EMA-filtered respiratory rate in RPM (5&ndash;40 range)</td></tr>
+      <tr><td><strong>Distance</strong></td><td>Radar</td><td>Distance to target in meters (sensor returns cm, converted)</td></tr>
+      <tr><td><strong>Presence</strong></td><td>Radar</td><td>Green dot = person detected. Uses 3s timeout with latch logic</td></tr>
+      <tr><td><strong>Ambient Light</strong></td><td>BH1750</td><td>Ambient light level in lux (useful for sleep environment analysis)</td></tr>
+      <tr><td><strong>Sleep Stage</strong></td><td>Backend classifier</td><td>Current classified stage: <span class="stage stage-awake">AWAKE</span> <span class="stage stage-light">LIGHT</span> <span class="stage stage-deep">DEEP</span> <span class="stage stage-rem">REM</span></td></tr>
+      <tr><td><strong>Movement</strong></td><td>Backend</td><td>Phase movement index (std of detrended total phase, in radians)</td></tr>
+      <tr><td><strong>HRV</strong></td><td>Backend</td><td>Heart rate variability proxy (HR standard deviation over window)</td></tr>
+      <tr><td><strong>Breath Amp</strong></td><td>Backend</td><td>Breathing depth (peak-to-peak of detrended breath phase)</td></tr>
+      <tr><td><strong>Breath Reg</strong></td><td>Backend</td><td>Breathing regularity (autocorrelation, 0&ndash;1, 1 = perfectly periodic)</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Stale data:</strong> When no vitals arrive for &gt;15 seconds, all stat cards become semi-transparent (40% opacity) to indicate stale data. The device status changes to "Stale".
+    </div>
+
+    <h3 id="charts">Real-Time Charts</h3>
+    <div class="screenshot" id="img-charts">
+      <img src="img/manual/charts.png" alt="Real-time charts showing HR, BR, and distance trends over the last 30 minutes">
+      <div class="caption">Fig 3: Real-time trend charts (HR, BR, Distance)</div>
+    </div>
+
+    <p>The dashboard displays four main chart sections:</p>
+    <ul>
+      <li><strong>Heart Rate (BPM)</strong> &mdash; Last 30 minutes of HR data</li>
+      <li><strong>Breathing Rate (RPM)</strong> &mdash; Last 30 minutes of BR data</li>
+      <li><strong>Distance &amp; Target Position</strong> &mdash; Distance trend + scatter plot of radar target (x, y)</li>
+      <li><strong>Phase Charts</strong> &mdash; Total phase, breath phase, and heart phase from the radar</li>
+    </ul>
+    <p>Charts are built with <strong>Chart.js</strong> and update in real-time as messages arrive. Each chart holds up to 360 data points (30 min at 5s intervals). During playback mode, charts are populated from stored data.</p>
+
+    <h3 id="sleep-stage">Sleep Stage Display</h3>
+    <div class="screenshot" id="img-sleep">
+      <img src="img/manual/sleep-section.png" alt="Sleep stage display with hypnogram and epoch details">
+      <div class="caption">Fig 4: Sleep stage section with hypnogram</div>
+    </div>
+
+    <p>The sleep section shows:</p>
+    <ul>
+      <li><strong>Current Stage</strong> &mdash; The most recent classification with confidence percentage</li>
+      <li><strong>Hypnogram</strong> &mdash; A scrolling chart showing sleep stage transitions over time (Awake=top, REM, Light, Deep=bottom)</li>
+      <li><strong>Feature Details</strong> &mdash; HR mean, BR mean, movement, and HR delta from baseline for the current epoch</li>
+    </ul>
+
+    <h3 id="device-controls">Device Controls</h3>
+    <div class="screenshot" id="img-controls">
+      <img src="img/manual/device-controls.png" alt="Device control section showing ping, reboot, WiFi config, and interval settings">
+      <div class="caption">Fig 5: Device information and remote control panel</div>
+    </div>
+
+    <h4>Ping / Status</h4>
+    <p>Sends <code>"ping"</code> to the device command topic. The device responds with a status message containing firmware version, radar firmware, MAC address, WiFi SSID, RSSI, IP address, intervals, and uptime.</p>
+
+    <h4>Reboot</h4>
+    <p>Sends <code>"reboot"</code> command. Device publishes a <code>{"status":"rebooting"}</code> message, waits 3 seconds, then restarts. Requires confirmation dialog.</p>
+
+    <h4>WiFi Configuration</h4>
+    <p>Remotely change the device's WiFi credentials. Sends a JSON command:</p>
+    <pre><code>{"set_wifi": {"ssid": "NewNetwork", "password": "pass123"}}</code></pre>
+    <p>The device saves credentials to NVS (non-volatile storage), reboots, and attempts to connect. If the new network fails, it automatically reverts to the hardcoded default (<code>Airtel_KuboCareLab</code>).</p>
+
+    <h4>Vitals Interval</h4>
+    <p>Change how frequently the device publishes vitals (default: 5 seconds). Minimum: 1 second. Value is persisted in NVS across reboots.</p>
+    <pre><code>{"set_config": {"vitals_interval": 3000}}</code></pre>
+
+    <h4>Clear WiFi</h4>
+    <p>Resets device WiFi to default (clears NVS-stored credentials). Device reboots and connects to <code>Airtel_KuboCareLab</code>.</p>
+
+    <h3 id="history">History &amp; Playback</h3>
+    <div class="screenshot" id="img-history">
+      <img src="img/manual/history-modal.png" alt="History modal showing session list and custom time range picker">
+      <div class="caption">Fig 6: History modal with session browser and time range picker</div>
+    </div>
+
+    <p>Click the <strong>"History"</strong> button to open the session browser. Two ways to load data:</p>
+
+    <h4>Session Browser</h4>
+    <p>Lists completed sleep sessions with duration, efficiency, and epoch count. Click a session to load its vitals and epochs into playback mode. Sessions are created automatically by the backend when sleep onset is detected.</p>
+
+    <h4>Custom Time Range</h4>
+    <p>Select any start/end time to load raw vitals data. Useful for reviewing data that doesn't fall within a detected sleep session.</p>
+
+    <h4>Playback Controls</h4>
+    <div class="screenshot" id="img-playback">
+      <img src="img/manual/playback-bar.png" alt="Playback control bar with play/pause, speed, scrubber, and CSV download">
+      <div class="caption">Fig 7: Playback control bar</div>
+    </div>
+
+    <table>
+      <tr><th>Control</th><th>Function</th></tr>
+      <tr><td>&larr; Live</td><td>Exit playback and return to live data mode</td></tr>
+      <tr><td>&#x25B6; / &#x23F8;</td><td>Play / Pause playback</td></tr>
+      <tr><td>Speed (1x&ndash;10x)</td><td>Playback speed multiplier</td></tr>
+      <tr><td>Scrubber</td><td>Drag to jump to any point in the loaded data</td></tr>
+      <tr><td>CSV</td><td>Download the currently loaded data as a CSV file</td></tr>
+    </table>
+
+    <h3 id="csv-download">CSV Download</h3>
+    <p>Two ways to download data as CSV:</p>
+    <ol>
+      <li><strong>From History modal</strong>: Set a time range &rarr; click <strong>"Download CSV"</strong>. Downloads directly without entering playback mode.</li>
+      <li><strong>During playback</strong>: Click the <strong>"CSV"</strong> button in the playback bar to download all loaded data.</li>
+    </ol>
+    <p>CSV columns:</p>
+    <pre><code>timestamp, datetime, board_id, hr, br, distance, presence, lux,
+total_phase, breath_phase, heart_phase, uptime_ms</code></pre>
+
+    <!-- ============================================================ -->
+    <h2 id="firmware">3. ESP32 Firmware (V4.2.0)</h2>
+
+    <h3 id="fw-sensors">Sensors</h3>
+    <table>
+      <tr><th>Sensor</th><th>Model</th><th>Data</th><th>Interface</th></tr>
+      <tr><td>mmWave Radar</td><td>Seeed MR60BHA2 (60GHz)</td><td>Heart rate, breathing rate, distance, presence, phase data, target tracking</td><td>UART (Serial)</td></tr>
+      <tr><td>Light Sensor</td><td>BH1750</td><td>Ambient light in lux</td><td>I2C</td></tr>
+      <tr><td>RGB LED</td><td>NeoPixel</td><td>Status indicator</td><td>Digital (D1)</td></tr>
+    </table>
+
+    <h3 id="fw-ema">EMA Filtering &amp; Outlier Rejection</h3>
+    <p>The firmware applies <strong>Exponential Moving Average (EMA)</strong> filtering to smooth HR and BR readings before publishing:</p>
+
+    <pre><code>EMA(t) = &alpha; &times; raw(t) + (1 - &alpha;) &times; EMA(t-1)
+
+&alpha; = 0.2 (smoothing factor)</code></pre>
+
+    <p>Before EMA, each reading is checked against valid bounds:</p>
+    <table>
+      <tr><th>Vital</th><th>Min</th><th>Max</th><th>Action if out of bounds</th></tr>
+      <tr><td>Heart Rate</td><td>40 BPM</td><td>200 BPM</td><td>Reading discarded (not added to EMA)</td></tr>
+      <tr><td>Breathing Rate</td><td>5 RPM</td><td>40 RPM</td><td>Reading discarded</td></tr>
+    </table>
+
+    <p>The EMA filter is initialized with the first valid reading and only publishes after both HR and BR have been seen at least once.</p>
+
+    <h3 id="fw-presence">Presence Detection &amp; Warmup</h3>
+    <p>The firmware uses a <strong>latch-on / timeout-off</strong> pattern for presence:</p>
+    <ul>
+      <li><strong>Latch ON:</strong> Any positive <code>isHumanDetected()</code> immediately sets presence = true</li>
+      <li><strong>Timeout OFF:</strong> Presence goes false only after <strong>3 seconds</strong> without a positive detection (avoids flickering)</li>
+    </ul>
+
+    <p><strong>Warmup period:</strong> After presence is first detected, the device waits <strong>60 seconds</strong> before publishing HR/BR values. This allows the radar to stabilize and the EMA filter to converge. Distance and phase data are published immediately.</p>
+
+    <h3 id="fw-led">LED Status Indicators</h3>
+    <table>
+      <tr><th>Color</th><th>Meaning</th></tr>
+      <tr><td><span class="led led-red"></span> Red</td><td>Connecting to WiFi</td></tr>
+      <tr><td><span class="led led-blue"></span> Blue</td><td>Connecting to MQTT broker</td></tr>
+      <tr><td><span class="led led-green"></span> Green</td><td>Fully connected (WiFi + MQTT) &mdash; normal operation</td></tr>
+      <tr><td><span class="led led-yellow"></span> Yellow</td><td>Boot button held / sensor error</td></tr>
+      <tr><td><span class="led led-purple"></span> Purple</td><td>Status message published (response to ping)</td></tr>
+      <tr><td><span class="led led-off"></span> Brief off-blink</td><td>Data published (vitals or target)</td></tr>
+    </table>
+
+    <h3 id="fw-commands">Remote Commands</h3>
+    <p>The device subscribes to <code>cmd/V005</code> and supports:</p>
+    <table>
+      <tr><th>Command</th><th>Payload</th><th>Action</th></tr>
+      <tr><td>Ping</td><td><code>"ping"</code> or <code>"status"</code></td><td>Responds with full device status on <code>status</code> topic</td></tr>
+      <tr><td>Reboot</td><td><code>"reboot"</code></td><td>Reboots after 3s delay</td></tr>
+      <tr><td>Set WiFi</td><td><code>{"set_wifi":{"ssid":"...","password":"..."}}</code></td><td>Saves to NVS, reboots</td></tr>
+      <tr><td>Clear WiFi</td><td><code>{"clear_wifi":true}</code></td><td>Clears NVS WiFi, reverts to default</td></tr>
+      <tr><td>Set Intervals</td><td><code>{"set_config":{"vitals_interval":5000,"targets_interval":5000}}</code></td><td>Updates publish intervals (ms), saved to NVS</td></tr>
+    </table>
+
+    <div class="callout warning">
+      <strong>WiFi auto-revert:</strong> If the device cannot connect to MQTT within 30 seconds on custom WiFi credentials, it automatically clears the stored credentials and reboots to the default network.
+    </div>
+
+    <!-- ============================================================ -->
+    <h2 id="algorithms">4. Algorithms (Backend)</h2>
+
+    <p>The backend runs on Railway and processes incoming MQTT vitals to classify sleep stages. All algorithms run in Python on the server, not on the ESP32.</p>
+
+    <h3 id="alg-buffer">Data Buffer (Sliding Window)</h3>
+    <p>A circular buffer holds the last <strong>5 minutes</strong> (300 samples at 1Hz) of vitals data. Each sample includes HR, BR, distance, presence, lux, and three phase values from the radar.</p>
+
+    <table>
+      <tr><th>Parameter</th><th>Value</th><th>Purpose</th></tr>
+      <tr><td><code>BUFFER_WINDOW_SEC</code></td><td>300 (5 min)</td><td>Sliding window size</td></tr>
+      <tr><td><code>MIN_SAMPLES_FOR_CLASSIFY</code></td><td>60 (1 min)</td><td>Minimum samples before classification runs</td></tr>
+      <tr><td><code>MIN_PHASE_SAMPLES</code></td><td>30</td><td>Minimum phase samples for phase-derived features</td></tr>
+    </table>
+
+    <p>Outlier rejection is applied on buffer entry: HR outside 40&ndash;200 BPM or BR outside 5&ndash;40 RPM is set to <code>null</code>.</p>
+
+    <h3 id="alg-features">Feature Extraction</h3>
+    <p>Every 30 seconds, the classifier extracts these features from the sliding window:</p>
+
+    <h4>Traditional Features (from HR/BR/distance)</h4>
+    <table>
+      <tr><th>Feature</th><th>Formula</th><th>Used For</th></tr>
+      <tr><td><code>hr_mean</code></td><td>Mean of valid HR values in window</td><td>Baseline comparison, stage rules</td></tr>
+      <tr><td><code>hr_std</code></td><td>Std deviation of HR (HRV proxy)</td><td>Deep (&lt;1.5 BPM) vs REM (&gt;3.0 BPM)</td></tr>
+      <tr><td><code>hr_cv</code></td><td>Coefficient of variation (std/mean)</td><td>Regular (&lt;4%) vs variable (&gt;8%)</td></tr>
+      <tr><td><code>br_mean</code>, <code>br_std</code>, <code>br_cv</code></td><td>Same as HR but for breathing</td><td>Regularity assessment</td></tr>
+      <tr><td><code>movement</code></td><td>Std deviation of distance values</td><td>Fallback movement detection</td></tr>
+    </table>
+
+    <h4>Phase-Derived Features (from radar phase data)</h4>
+    <p>The MR60BHA2 radar outputs three phase signals that capture sub-millimeter body movement:</p>
+    <table>
+      <tr><th>Feature</th><th>Derivation</th><th>Meaning</th></tr>
+      <tr><td><code>phase_movement</code></td><td>Std of detrended, unwrapped <code>total_phase</code></td><td>Overall body movement (sub-mm sensitivity). Higher = more movement.</td></tr>
+      <tr><td><code>breath_amplitude</code></td><td>Peak-to-peak of detrended <code>breath_phase</code></td><td>Breathing depth in radians. Deeper breathing = higher value.</td></tr>
+      <tr><td><code>breath_regularity</code></td><td>Autocorrelation peak of <code>breath_phase</code></td><td>0&ndash;1 scale. 1.0 = perfectly periodic breathing.</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Phase unwrapping:</strong> Raw phase values wrap around at &plusmn;&pi;. We apply <code>numpy.unwrap()</code> before computing features to get continuous phase signals. Then <code>scipy.signal.detrend()</code> removes linear drift.
+    </div>
+
+    <h3 id="alg-baseline">Baseline Calibration</h3>
+    <p>The first <strong>10 minutes</strong> (600 samples) of data are used to establish the subject's baseline (assumed awake):</p>
+    <ul>
+      <li><code>hr_baseline</code> = mean of first 600 valid HR samples</li>
+      <li><code>br_baseline</code> = mean of first 600 valid BR samples</li>
+    </ul>
+    <p>Once set, the baseline remains fixed for the session. If no baseline is available when classification starts, the current <code>hr_mean</code> is used as a temporary baseline.</p>
+
+    <p>The key derived feature is <strong>HR delta</strong>:</p>
+    <pre><code>hr_delta = (hr_baseline - hr_mean) / hr_baseline</code></pre>
+    <p>Positive delta means HR has dropped below baseline (sleeping). Negative means HR is above baseline (active/awake).</p>
+
+    <h3 id="alg-classifier">Sleep Stage Classifier</h3>
+    <p>A <strong>rule-based classifier</strong> evaluates features in priority order. The first matching rule wins:</p>
+
+    <svg viewBox="0 0 700 720" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;margin:1rem 0 1.5rem;">
+      <defs>
+        <marker id="fc-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8b8fa3"/></marker>
+        <filter id="glow-awake"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ff6b6b" flood-opacity="0.4"/></filter>
+        <filter id="glow-deep"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#a29bfe" flood-opacity="0.4"/></filter>
+        <filter id="glow-rem"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#00b894" flood-opacity="0.4"/></filter>
+        <filter id="glow-light"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#74b9ff" flood-opacity="0.4"/></filter>
+      </defs>
+
+      <!-- Start -->
+      <circle cx="350" cy="25" r="18" fill="none" stroke="#6c5ce7" stroke-width="2"/>
+      <text x="350" y="30" text-anchor="middle" fill="#e1e4ea" font-family="sans-serif" font-weight="700" font-size="11">Start</text>
+      <line x1="350" y1="43" x2="350" y2="65" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+
+      <!-- Rule 1: Movement -->
+      <rect x="150" y="70" width="400" height="64" rx="6" fill="rgba(254,202,87,0.08)" stroke="#feca57" stroke-width="1.5"/>
+      <text x="350" y="93" text-anchor="middle" fill="#feca57" font-family="sans-serif" font-weight="700" font-size="13">Rule 1: Significant Movement?</text>
+      <text x="350" y="120" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="11">phase_movement &gt; 0.5 rad  OR  distance_std &gt; 0.05 m</text>
+      <!-- YES → AWAKE -->
+      <line x1="150" y1="102" x2="70" y2="102" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="115" y="95" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="11">YES</text>
+      <rect x="8" y="82" width="55" height="40" rx="20" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1.5" filter="url(#glow-awake)"/>
+      <text x="35" y="107" text-anchor="middle" fill="#ff6b6b" font-family="sans-serif" font-weight="700" font-size="12">AWAKE</text>
+      <!-- NO ↓ -->
+      <line x1="350" y1="134" x2="350" y2="170" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="365" y="158" fill="#ff6b6b" font-family="sans-serif" font-weight="700" font-size="11">NO</text>
+
+      <!-- Rule 2: HR above baseline -->
+      <rect x="150" y="175" width="400" height="64" rx="6" fill="rgba(254,202,87,0.08)" stroke="#feca57" stroke-width="1.5"/>
+      <text x="350" y="198" text-anchor="middle" fill="#feca57" font-family="sans-serif" font-weight="700" font-size="13">Rule 2: HR At or Above Baseline?</text>
+      <text x="350" y="225" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="11">hr_delta &lt; 3%  (HR_LIGHT_DROP_PCT)</text>
+      <!-- YES → AWAKE -->
+      <line x1="150" y1="207" x2="70" y2="207" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="115" y="200" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="11">YES</text>
+      <rect x="8" y="187" width="55" height="40" rx="20" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1.5" filter="url(#glow-awake)"/>
+      <text x="35" y="212" text-anchor="middle" fill="#ff6b6b" font-family="sans-serif" font-weight="700" font-size="12">AWAKE</text>
+      <!-- NO ↓ -->
+      <line x1="350" y1="239" x2="350" y2="275" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="365" y="263" fill="#ff6b6b" font-family="sans-serif" font-weight="700" font-size="11">NO</text>
+
+      <!-- Sleeping zone label -->
+      <rect x="130" y="268" width="440" height="18" rx="3" fill="rgba(108,92,231,0.12)"/>
+      <text x="350" y="281" text-anchor="middle" fill="#a29bfe" font-family="sans-serif" font-style="italic" font-size="10">HR below baseline &mdash; subject is sleeping</text>
+
+      <!-- Rule 3: Deep -->
+      <rect x="150" y="295" width="400" height="64" rx="6" fill="rgba(162,155,254,0.08)" stroke="#a29bfe" stroke-width="1.5"/>
+      <text x="350" y="318" text-anchor="middle" fill="#a29bfe" font-family="sans-serif" font-weight="700" font-size="13">Rule 3: HR Deeply Dropped + Very Regular?</text>
+      <text x="350" y="345" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="11">hr_delta &ge; 10%  AND  hr_cv &lt; 4%</text>
+      <!-- YES → DEEP -->
+      <line x1="150" y1="327" x2="70" y2="327" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="115" y="320" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="11">YES</text>
+      <rect x="8" y="307" width="55" height="40" rx="20" fill="rgba(162,155,254,0.15)" stroke="#a29bfe" stroke-width="1.5" filter="url(#glow-deep)"/>
+      <text x="35" y="332" text-anchor="middle" fill="#a29bfe" font-family="sans-serif" font-weight="700" font-size="12">DEEP</text>
+      <!-- NO ↓ -->
+      <line x1="350" y1="359" x2="350" y2="395" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="365" y="383" fill="#ff6b6b" font-family="sans-serif" font-weight="700" font-size="11">NO</text>
+
+      <!-- Rule 4: REM -->
+      <rect x="150" y="400" width="400" height="64" rx="6" fill="rgba(0,184,148,0.08)" stroke="#00b894" stroke-width="1.5"/>
+      <text x="350" y="423" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="13">Rule 4: HR Variable?</text>
+      <text x="350" y="450" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="11">hr_cv &gt; 8%  (HR_CV_VARIABLE)</text>
+      <!-- YES → REM -->
+      <line x1="150" y1="432" x2="70" y2="432" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="115" y="425" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="11">YES</text>
+      <rect x="8" y="412" width="55" height="40" rx="20" fill="rgba(0,184,148,0.15)" stroke="#00b894" stroke-width="1.5" filter="url(#glow-rem)"/>
+      <text x="35" y="437" text-anchor="middle" fill="#00b894" font-family="sans-serif" font-weight="700" font-size="12">REM</text>
+      <!-- NO ↓ -->
+      <line x1="350" y1="464" x2="350" y2="500" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <text x="365" y="488" fill="#ff6b6b" font-family="sans-serif" font-weight="700" font-size="11">NO</text>
+
+      <!-- Rule 5: Default LIGHT -->
+      <rect x="150" y="505" width="400" height="50" rx="6" fill="rgba(116,185,255,0.08)" stroke="#74b9ff" stroke-width="1.5"/>
+      <text x="350" y="528" text-anchor="middle" fill="#74b9ff" font-family="sans-serif" font-weight="700" font-size="13">Rule 5: Default &mdash; Sleeping but not Deep or REM</text>
+      <text x="350" y="548" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="10">HR below baseline, moderate variability</text>
+      <!-- → LIGHT -->
+      <line x1="350" y1="555" x2="350" y2="580" stroke="#8b8fa3" stroke-width="1.5" marker-end="url(#fc-arrow)"/>
+      <rect x="308" y="585" width="84" height="40" rx="20" fill="rgba(116,185,255,0.15)" stroke="#74b9ff" stroke-width="1.5" filter="url(#glow-light)"/>
+      <text x="350" y="610" text-anchor="middle" fill="#74b9ff" font-family="sans-serif" font-weight="700" font-size="13">LIGHT</text>
+
+      <!-- Confidence boosters box -->
+      <rect x="40" y="650" width="620" height="55" rx="8" fill="rgba(26,29,39,0.7)" stroke="var(--border)" stroke-width="1"/>
+      <text x="350" y="668" text-anchor="middle" fill="#8b8fa3" font-family="sans-serif" font-size="11" font-style="italic">Confidence boosters at each stage (secondary features):</text>
+      <text x="350" y="690" text-anchor="middle" fill="#8b8fa3" font-family="monospace" font-size="10">br_cv  |  breath_regularity  |  breath_amplitude  |  hr_std (HRV proxy)  |  phase_movement</text>
+    </svg>
+
+    <h4>Classification Thresholds</h4>
+    <table>
+      <tr><th>Threshold</th><th>Value</th><th>Purpose</th></tr>
+      <tr><td><code>PHASE_MOVEMENT_THRESHOLD</code></td><td>0.5 rad</td><td>Above = significant body movement (AWAKE)</td></tr>
+      <tr><td><code>MOVEMENT_THRESHOLD</code></td><td>0.05 m</td><td>Fallback distance-based movement detection</td></tr>
+      <tr><td><code>HR_LIGHT_DROP_PCT</code></td><td>3%</td><td>Minimum HR drop from baseline for any sleep</td></tr>
+      <tr><td><code>HR_DEEP_DROP_PCT</code></td><td>10%</td><td>HR drop threshold for deep sleep candidate</td></tr>
+      <tr><td><code>HR_CV_REGULAR</code></td><td>4%</td><td>HR CV below this = very regular (deep)</td></tr>
+      <tr><td><code>HR_CV_VARIABLE</code></td><td>8%</td><td>HR CV above this = variable (REM)</td></tr>
+      <tr><td><code>BR_CV_REGULAR</code></td><td>6%</td><td>BR CV below this = regular breathing</td></tr>
+      <tr><td><code>BR_CV_IRREGULAR</code></td><td>10%</td><td>BR CV above this = irregular (REM)</td></tr>
+      <tr><td><code>BREATH_REG_DEEP</code></td><td>0.7</td><td>Breath regularity above = deep candidate</td></tr>
+      <tr><td><code>BREATH_REG_REM</code></td><td>0.4</td><td>Breath regularity below = REM candidate</td></tr>
+      <tr><td><code>BREATH_AMP_DEEP</code></td><td>1.0 rad</td><td>Breath amplitude above = deep breathing</td></tr>
+      <tr><td><code>HRV_DEEP_LOW</code></td><td>1.5 BPM</td><td>HR std below = very stable (deep boost)</td></tr>
+      <tr><td><code>HRV_REM_HIGH</code></td><td>3.0 BPM</td><td>HR std above = variable (REM boost)</td></tr>
+    </table>
+
+    <h4>Confidence Scoring</h4>
+    <p>Each rule produces a base confidence that is boosted by confirming secondary features:</p>
+    <ul>
+      <li><strong>AWAKE (movement):</strong> 60% base + movement magnitude (up to 95%)</li>
+      <li><strong>AWAKE (HR above baseline):</strong> 55% fixed</li>
+      <li><strong>DEEP:</strong> 65% base + BR regular (+5%) + breath regularity (+10%) + breath amplitude (+5%) + low HRV (+5%) = up to 90%</li>
+      <li><strong>REM:</strong> 55% base + BR irregular (+10%) + low breath regularity (+10%) + high HRV (+5%) = up to 80%</li>
+      <li><strong>LIGHT:</strong> 60&ndash;65% (default when sleeping but not deep or REM)</li>
+    </ul>
+
+    <h3 id="alg-sessions">Session Management</h3>
+    <p>The session manager detects sleep onset and wake transitions:</p>
+
+    <table>
+      <tr><th>Event</th><th>Condition</th><th>Action</th></tr>
+      <tr><td><strong>Sleep Onset</strong></td><td>6 consecutive non-AWAKE epochs (3 minutes)</td><td>Creates a new session in the database. Session start time is backdated to 3 min ago.</td></tr>
+      <tr><td><strong>Wake Detection</strong></td><td>10 consecutive AWAKE epochs (5 minutes)</td><td>Ends the session, calculates summary, publishes to MQTT.</td></tr>
+      <tr><td><strong>Presence Timeout</strong></td><td>No presence for 5 minutes</td><td>Ends the session (person left the bed).</td></tr>
+    </table>
+
+    <h4>Session Summary</h4>
+    <p>When a session ends, the backend calculates and stores:</p>
+    <ul>
+      <li><strong>Sleep time</strong> = Light + Deep + REM minutes</li>
+      <li><strong>Efficiency</strong> = sleep_time / total_time &times; 100%</li>
+      <li>Breakdown: deep_min, rem_min, light_min, awake_min</li>
+      <li>Total epochs count</li>
+    </ul>
+
+    <h3 id="alg-breath">Breath Regularity Algorithm</h3>
+    <p>Breath regularity measures how periodic the breathing pattern is using <strong>autocorrelation via the Wiener-Khinchin theorem</strong>:</p>
+
+    <ol>
+      <li>Take the detrended breath phase signal (30+ samples)</li>
+      <li>Compute autocorrelation using FFT: <code>ACF = IFFT(FFT(x) &times; conj(FFT(x)))</code></li>
+      <li>Normalize by zero-lag (variance)</li>
+      <li>Search for peak in lag range 3&ndash;8 samples (corresponds to 7.5&ndash;20 BPM at 1Hz)</li>
+      <li>Peak value (0&ndash;1) is the regularity score</li>
+    </ol>
+    <p>A score of <strong>0.7+</strong> indicates very regular breathing (typical of deep sleep). A score below <strong>0.4</strong> suggests irregular breathing (REM or wakefulness).</p>
+
+    <!-- ============================================================ -->
+    <h2 id="infrastructure">5. Infrastructure</h2>
+
+    <h3 id="infra-services">Cloud Services</h3>
+    <table>
+      <tr><th>Service</th><th>Provider</th><th>Tier</th><th>Purpose</th></tr>
+      <tr><td>MQTT Broker</td><td>HiveMQ Cloud</td><td>Free (100 connections, 10 GB/mo)</td><td>Managed MQTT with TLS + WebSocket</td></tr>
+      <tr><td>Backend</td><td>Railway</td><td>Free ($5/mo credit)</td><td>Python sleep service + FastAPI</td></tr>
+      <tr><td>Database</td><td>Railway PostgreSQL</td><td>Included</td><td>Vitals, epochs, sessions storage</td></tr>
+      <tr><td>Dashboard</td><td>Cloudflare Pages</td><td>Free (unlimited BW)</td><td>Static site hosting with global CDN</td></tr>
+    </table>
+
+    <div class="callout warning">
+      <strong>Railway sleep:</strong> Railway's free tier sleeps services after ~30 min of inactivity. Set up <a href="https://uptimerobot.com" style="color:var(--blue);">UptimeRobot</a> to ping <code>/api/health</code> every 5 min to keep it alive.
+    </div>
+
+    <h3 id="infra-config">Configuration Files</h3>
+    <table>
+      <tr><th>File</th><th>Purpose</th></tr>
+      <tr><td><code>dashboard/config.json</code></td><td>Local dev config (MQTT ws://localhost:9001, API localhost:8081)</td></tr>
+      <tr><td><code>dashboard/config.production.json</code></td><td>Production config (HiveMQ WSS, Railway API URL)</td></tr>
+      <tr><td><code>scripts/.deploy-config</code></td><td>Saved deployment credentials (gitignored)</td></tr>
+      <tr><td><code>sleep_service/Procfile</code></td><td>Railway entry point: <code>web: python sleep_service.py --api</code></td></tr>
+      <tr><td><code>sleep_service/nixpacks.toml</code></td><td>Railway build config (ensures libpq-dev for psycopg2)</td></tr>
+      <tr><td><code>docker-compose.yml</code></td><td>Local dev stack (Mosquitto + PostgreSQL + sleep-service)</td></tr>
+    </table>
+
+    <h3 id="infra-env">Environment Variables</h3>
+    <table>
+      <tr><th>Variable</th><th>Default</th><th>Description</th></tr>
+      <tr><td><code>MQTT_BROKER</code></td><td>localhost</td><td>MQTT broker hostname</td></tr>
+      <tr><td><code>MQTT_PORT</code></td><td>1883</td><td>MQTT port (8883 for TLS)</td></tr>
+      <tr><td><code>MQTT_USERNAME</code></td><td>(empty)</td><td>MQTT auth username</td></tr>
+      <tr><td><code>MQTT_PASSWORD</code></td><td>(empty)</td><td>MQTT auth password</td></tr>
+      <tr><td><code>MQTT_USE_TLS</code></td><td>false</td><td>Enable TLS for MQTT</td></tr>
+      <tr><td><code>MQTT_CLIENT_ID</code></td><td>hrbr-sleep-service</td><td>MQTT client identifier</td></tr>
+      <tr><td><code>DEVICE_BOARD_ID</code></td><td>KC2507V005</td><td>Target device board ID</td></tr>
+      <tr><td><code>DATABASE_URL</code></td><td>(empty)</td><td>PostgreSQL URL; empty = SQLite fallback</td></tr>
+      <tr><td><code>PORT</code></td><td>8081</td><td>API server port (Railway injects this)</td></tr>
+    </table>
+
+    <h3 id="infra-deploy">Deployment Commands</h3>
+    <h4>Full deployment (first time)</h4>
+    <pre><code>./scripts/deploy.sh</code></pre>
+
+    <h4>Quick dashboard redeploy (after code changes)</h4>
+    <pre><code>./scripts/redeploy-dashboard.sh</code></pre>
+
+    <h4>Local development</h4>
+    <pre><code># Start local stack
+docker compose up -d
+
+# Verify
+curl http://localhost:8081/api/health
+
+# Open dashboard
+cd dashboard && python3 -m http.server 8080
+
+# Stop
+docker compose down</code></pre>
+
+    <h4>Flash firmware</h4>
+    <pre><code># Compile and upload
+arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32C6 firmware/HRBR_V4.0/HRBR_V4.0.ino
+arduino-cli upload --fqbn esp32:esp32:XIAO_ESP32C6 --port /dev/ttyACM0 firmware/HRBR_V4.0/HRBR_V4.0.ino
+
+# Monitor serial output
+arduino-cli monitor --port /dev/ttyACM0 --config baudrate=115200</code></pre>
+
+    <!-- ============================================================ -->
+    <h2 id="troubleshooting">6. Troubleshooting</h2>
+
+    <h3>Dashboard shows "Broker: Disconnected"</h3>
+    <ul>
+      <li>Check browser console (F12) for WebSocket errors</li>
+      <li>Verify <code>config.json</code> uses <code>wss://</code> and port <strong>8884</strong></li>
+      <li>Confirm HiveMQ dashboard credentials are correct</li>
+    </ul>
+
+    <h3>Dashboard connected but no data</h3>
+    <ul>
+      <li>Check device LED &mdash; should be solid <span class="led led-green"></span> green</li>
+      <li>If device shows <span class="led led-blue"></span> blue, MQTT connection is failing (wrong broker/credentials)</li>
+      <li>Use HiveMQ Web Client to publish a test vitals message</li>
+      <li>Check the device selector dropdown &mdash; device must be selected</li>
+    </ul>
+
+    <h3>HR/BR shows "--" but distance works</h3>
+    <ul>
+      <li>Device may be in <strong>warmup period</strong> (first 60s after presence detected)</li>
+      <li>Subject may be beyond 1.5m &mdash; vitals only publish when distance &le; 1.5m</li>
+      <li>Radar may not have calibrated yet &mdash; wait for "Baseline calibrated" in serial log</li>
+    </ul>
+
+    <h3>History shows "Failed to load sessions"</h3>
+    <ul>
+      <li>Railway service may be sleeping &mdash; retry in a few seconds (auto-retry built in)</li>
+      <li>Check browser console for network errors</li>
+      <li>Use "Custom Time Range" with "Load Range" as an alternative to sessions</li>
+    </ul>
+
+    <h3>Railway returns 502</h3>
+    <ul>
+      <li>Check Railway dashboard &rarr; Logs for Python errors</li>
+      <li>Verify PORT environment variable matches the networking port setting</li>
+      <li>Ensure <code>DATABASE_URL</code> is linked from the PostgreSQL service</li>
+    </ul>
+
+    <h3>Device keeps rebooting</h3>
+    <ul>
+      <li>If the device can't connect to MQTT within 30s, it reboots automatically</li>
+      <li>Check WiFi credentials &mdash; hold BOOT button for 3s during startup to reset to default</li>
+      <li>Verify HiveMQ cluster is reachable from the device's network</li>
+    </ul>
+
+    <h3>Sleep classification shows only AWAKE</h3>
+    <ul>
+      <li>Baseline may not be calibrated (needs 10 min of data)</li>
+      <li>Subject's HR may not have dropped enough from baseline</li>
+      <li>Check phase_movement &mdash; if consistently high, the classifier sees movement</li>
+    </ul>
+
+    <hr style="margin: 3rem 0; border-color: var(--border);">
+    <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">
+      HRBR V2.0 &mdash; KuboCare &mdash; Internal Use Only
+    </p>
+
+  </div>
+</div>
+</body>
+</html>

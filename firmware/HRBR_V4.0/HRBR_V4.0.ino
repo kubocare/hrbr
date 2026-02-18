@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiMulti.h>
+#include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
@@ -12,7 +13,7 @@
 
 //----------- Custom Device Configuration -----------
 const char* deviceId = "KC2507V005";
-const char* firmwareVersion = "4.1.0";
+const char* firmwareVersion = "4.2.0";
 //----------------------------------------------------
 
 //----------- RGB LED Configuration -----------
@@ -34,8 +35,10 @@ Preferences preferences;
 //----------------------------------------------------
 
 //----------- MQTT Configuration -----------
-const char* mqtt_server = "192.168.1.17";
-const int mqtt_port = 1883;
+const char* mqtt_server = "a72b76649f1e4fd9b6309654288a8e5e.s1.eu.hivemq.cloud";
+const int mqtt_port = 8883;
+const char* mqtt_username = "hrbr-service";
+const char* mqtt_password = "HrbrService2026!";
 const char* dataTopic = "vitals";
 const char* statusTopic = "status";
 const char* commandTopic = "cmd/V005";
@@ -44,7 +47,7 @@ const char* targetTopic = "target";
 //----------------------------------------------------
 
 // WiFi and MQTT Clients
-WiFiClient espClient;
+WiFiClientSecure espClient;
 PubSubClient client(espClient);
 
 // Sensor Setup
@@ -214,7 +217,7 @@ void reconnect_mqtt() {
     char lwtBuffer[128];
     serializeJson(lwtDoc, lwtBuffer, sizeof(lwtBuffer));
 
-    if (client.connect(macAddress.c_str(), nullptr, nullptr, lwtTopic, 0, true, lwtBuffer)) {
+    if (client.connect(macAddress.c_str(), mqtt_username, mqtt_password, lwtTopic, 0, true, lwtBuffer)) {
       Serial.println("connected");
       client.subscribe(commandTopic);
       Serial.print("Subscribed to command topic: "); Serial.println(commandTopic);
@@ -435,7 +438,8 @@ void setup() {
   // 3. Connect to WiFi (takes 5-20s, giving radar time to boot)
   setup_wifi();
 
-  // 4. Set up MQTT server and callback
+  // 4. Set up MQTT server and callback (TLS for HiveMQ Cloud)
+  espClient.setInsecure();  // Skip certificate verification (HiveMQ uses trusted CA)
   client.setBufferSize(1024);
   client.setServer(mqtt_server, mqtt_port);
   client.setCallback(mqtt_callback);

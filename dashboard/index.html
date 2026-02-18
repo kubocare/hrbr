@@ -33,6 +33,7 @@
       </div>
     </div>
     <div class="header-right">
+      <a href="manual.html" target="_blank" class="cmd-btn" style="text-decoration:none;">Manual</a>
       <button class="cmd-btn" id="btn-history" onclick="openSessionBrowser()">History</button>
       <span>Msgs: <strong id="msg-count">0</strong></span>
       <span>Last: <strong id="last-msg-time">--</strong></span>
@@ -66,6 +67,7 @@
              oninput="scrubTo(+this.value)">
       <span class="pb-time" id="pb-end-time">--:--:--</span>
       <span class="pb-label" id="pb-current-time">--:--:--</span>
+      <button class="pb-btn" onclick="downloadCSV()" title="Download loaded data as CSV">CSV</button>
       <span class="pb-status" id="pb-status">Paused</span>
     </div>
   </div>
@@ -355,7 +357,10 @@
             <label style="font-size:0.8rem;color:var(--text-muted);">To:</label>
             <input type="datetime-local" class="cmd-input" id="range-end" style="width:auto;">
           </div>
-          <button class="cmd-btn" onclick="loadCustomRange()">Load Range</button>
+          <div class="cmd-row" style="gap:0.5rem;">
+            <button class="cmd-btn" onclick="loadCustomRange()">Load Range</button>
+            <button class="cmd-btn" onclick="downloadRangeCSV()" style="background:var(--card-bg);border:1px solid var(--border);">Download CSV</button>
+          </div>
         </div>
       </div>
     </div>

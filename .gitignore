@@ -6,7 +6,9 @@ build/
 dist/
 .env
 dashboard/config.json
+dashboard/config.production.json
 scripts/.deploy-config
+.wrangler/
 *.egg-info/
 .DS_Store
 Thumbs.db
